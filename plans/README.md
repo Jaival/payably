@@ -45,11 +45,12 @@ list that matches (there is no "payments this month" list yet).
 
 ## Direction the advisor recommended (the owner has not decided; not planned)
 
-- Use `invoicely.jaivalsaija.dev` now (the owner's own idea); verify that subdomain (not the root
+- Use `payably.jaivalsaija.dev` now (the owner's own idea); verify that subdomain (not the root
   domain) in Resend; keep auth cookies host-only. Move to a product domain
   before Stripe live mode or the first real users, and keep the old host
-  redirecting so sent invoice links never break. An invoicing product named
-  Invoicely already exists, so a real launch needs a new name.
+  redirecting so sent invoice links never break. (The product was renamed
+  from Invoicely to Payably: an invoicing product named Invoicely already
+  exists.)
 - Make v1.0 "email + dashboard + reminders" and move Stripe Connect to v1.1.
 - Default payment details, notes and terms on the business profile.
 - Identity built on the receipt logo: statuses as rubber stamps, a receipt

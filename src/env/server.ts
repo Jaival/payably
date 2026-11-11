@@ -25,7 +25,7 @@ export const env = createEnv({
     // outbox), email verification and password reset are turned off.
     RESEND_API_KEY: z.string().optional(),
     // Sender, on a domain verified in Resend.
-    EMAIL_FROM: z.string().default('Invoicely <onboarding@resend.dev>'),
+    EMAIL_FROM: z.string().default('Payably <onboarding@resend.dev>'),
     // Tests only: write emails as JSON files here instead of sending them.
     EMAIL_OUTBOX_DIR: z.string().optional(),
     // Sentry, build time only: uploads source maps. Without it, production

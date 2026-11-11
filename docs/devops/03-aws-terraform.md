@@ -4,7 +4,7 @@
 
 ## Goal
 
-Describe the whole production environment as code and run Invoicely on managed AWS services, with
+Describe the whole production environment as code and run Payably on managed AWS services, with
 separate staging and production environments.
 
 ## What you'll learn

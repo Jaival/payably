@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "invoicely",
+      "name": "payably",
       "dependencies": {
         "@react-email/components": "^1.0.12",
         "@react-pdf/renderer": "^4.9.0",

@@ -1,8 +1,8 @@
 # Local run: Postgres, a one-shot migration, then the web app.
 # Usage: cp .env.example .env, fill BETTER_AUTH_SECRET, docker compose up --build
-name: invoicely
+name: payably
 
-x-db-url: &db-url postgres://postgres:postgres@db:5432/invoicely
+x-db-url: &db-url postgres://postgres:postgres@db:5432/payably
 
 # Postgres 18, not 17: the migrations use uuidv7(), new in 18.
 services:
@@ -10,11 +10,11 @@ services:
     image: postgres:18
     environment:
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: invoicely
+      POSTGRES_DB: payably
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d invoicely']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d payably']
       interval: 5s
       timeout: 5s
       retries: 10

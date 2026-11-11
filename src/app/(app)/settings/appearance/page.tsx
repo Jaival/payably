@@ -23,8 +23,8 @@ export default async function AppearanceSettingsPage() {
         <CardHeader>
           <CardTitle>Style</CardTitle>
           <CardDescription>
-            How Invoicely looks. Saved on your account, so it follows you to
-            every device.
+            How Payably looks. Saved on your account, so it follows you to every
+            device.
           </CardDescription>
         </CardHeader>
         <CardContent>

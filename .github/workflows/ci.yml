@@ -14,7 +14,7 @@ permissions:
 
 # CI-only values: a throwaway Postgres service and a dummy auth secret.
 env:
-  DATABASE_URL: postgres://postgres:postgres@localhost:5432/invoicely
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/payably
   BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0000
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
         image: postgres:18
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: invoicely
+          POSTGRES_DB: payably
         ports:
           - 5432:5432
         options: >-
@@ -94,7 +94,7 @@ jobs:
         image: postgres:18
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: invoicely
+          POSTGRES_DB: payably
         ports:
           - 5432:5432
         options: >-

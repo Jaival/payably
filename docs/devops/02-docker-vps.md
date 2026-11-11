@@ -4,7 +4,7 @@
 
 ## Goal
 
-Run Invoicely yourself on a single Linux server: containerized web app, background worker, and
+Run Payably yourself on a single Linux server: containerized web app, background worker, and
 Postgres, deployed automatically from GitHub, with backups and monitoring.
 
 ## What you'll learn

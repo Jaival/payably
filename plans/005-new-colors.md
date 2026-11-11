@@ -51,7 +51,7 @@ checked at 4.5:1 or better.
 ```css
 /* src/app/globals.css:50-65 */
 /*
- * Invoicely theme, built on shadcn/ui tokens.
+ * Payably theme, built on shadcn/ui tokens.
  * Light: Neutral base. Dark: Slate base. Primary: Emerald in both. Radius 0.
  * Also the Clean style on an element inside Brutal.
  */
@@ -218,7 +218,7 @@ Replace the comment above the block (lines 50–54) with:
 
 ```css
 /*
- * Invoicely theme, built on shadcn/ui tokens. Clean is "Ledger": warm paper,
+ * Payably theme, built on shadcn/ui tokens. Clean is "Ledger": warm paper,
  * near-black ink and a deep green for actions, in light and dark. Radius 0.
  * Also the Clean style on an element inside Brutal. Every text pair is at
  * least 4.5:1.
@@ -373,7 +373,7 @@ await expect(html).toHaveAttribute('data-style', 'brutal')
 
 ### Step 7: Look at it
 
-Run `bun run dev`, sign in as `demo@invoicely.dev` / `demo-password-123`
+Run `bun run dev`, sign in as `demo@payably.dev` / `demo-password-123`
 (after `bun run db:seed` from plan 001), and open `/invoices?status=all`,
 one sent invoice, and `/settings/appearance` in: Clean light, Clean dark,
 Brutal light, Brutal dark, Brutal Loud. You are checking for unreadable text

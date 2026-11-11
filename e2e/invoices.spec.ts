@@ -550,7 +550,7 @@ test('sending emails the client a link they can open signed out', async ({
   const onScreen = await background()
   await client.emulateMedia({ media: 'print', colorScheme: 'dark' })
   await expect(print).toBeHidden()
-  await expect(client.getByText('Sent with Invoicely')).toBeHidden()
+  await expect(client.getByText('Sent with Payably')).toBeHidden()
   await expect(client.locator('html')).toHaveCSS('color-scheme', 'light')
   expect(await background()).not.toBe(onScreen)
   await client.emulateMedia({ media: 'screen' })

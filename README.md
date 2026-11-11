@@ -1,4 +1,4 @@
-# Invoicely
+# Payably
 
 > NOTE: This is a project for my learning. I will be adding the features while learning so they can be implemented in a dumb way.
 
@@ -37,7 +37,7 @@ Requires [Bun](https://bun.sh) and Node.js 20.9+.
 bun install
 cp .env.example .env.local   # then fill in DATABASE_URL and BETTER_AUTH_SECRET
 bun run db:migrate
-bun run db:seed              # optional: demo@invoicely.dev / demo-password-123
+bun run db:seed              # optional: demo@payably.dev / demo-password-123
 bun run dev
 ```
 

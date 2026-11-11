@@ -4,7 +4,7 @@
 
 ## Goal
 
-Get Invoicely live on a public URL with continuous integration and preview deployments, while
+Get Payably live on a public URL with continuous integration and preview deployments, while
 spending as little time on infrastructure as possible.
 
 ## What you'll learn
@@ -130,7 +130,7 @@ link is hidden, so an environment never ends up with accounts nobody can verify.
    the DNS records it shows). `onboarding@resend.dev` only delivers to your own address, and
    `*.vercel.app` can't be verified.
 2. Create an API key with **Sending access** and add `RESEND_API_KEY` and
-   `EMAIL_FROM` (e.g. `Invoicely <hello@yourdomain.com>`) to Vercel **Production** and **Preview**.
+   `EMAIL_FROM` (e.g. `Payably <hello@yourdomain.com>`) to Vercel **Production** and **Preview**.
    Add them to `.env.local` if you want real emails locally.
 3. Redeploy. From then on, existing unverified email/password users get a fresh link the next time
    they sign in.
