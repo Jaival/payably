@@ -1,7 +1,7 @@
 # Handoff: plan review and Phase 4 restart (2026-11-09)
 
 The roadmap was reviewed after Phase 4 step 1 (manual payments, #43) and Docker (#45). The review
-reordered Phase 4 and everything after it ([#46](https://github.com/Jaival/invoicely/pull/46)).
+reordered Phase 4 and everything after it ([#46](https://github.com/Jaival/payably/pull/46)).
 `ROADMAP.md` is the source of truth; this note records why, and what is open.
 
 ## Done

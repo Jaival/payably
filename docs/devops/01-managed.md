@@ -53,7 +53,7 @@ GitHub ── PR ──▶ GitHub Actions (lint, typecheck, test, build, E2E)
 
 ### Vercel
 
-1. Install the [Vercel GitHub app](https://github.com/apps/vercel) on the `invoicely` repo.
+1. Install the [Vercel GitHub app](https://github.com/apps/vercel) on the `payably` repo.
 2. Link the repo to a Vercel project, either in the dashboard (**Add New → Project → Import**) or
    from the CLI:
 
