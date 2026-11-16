@@ -17,7 +17,7 @@ REJECTED (with one-line rationale).
 - **002** — [Replacing the logo no longer breaks sent invoices](002-keep-replaced-logos.md) — P1, S, depends on: none — **TODO**
 - **003** — [A sent invoice can be emailed again](003-email-sent-invoice-again.md) — P1, M, depends on: none — **TODO**
 - **004** — [A test fails when a signed-in entry point skips the session check](004-auth-guard-test.md) — P2, S, depends on: none — **TODO**
-- **005** — [New colors: Ledger (Clean) and Carbon (Brutal)](005-new-colors.md) — P2, M, depends on: 001 — **TODO**
+- **005** — [New colors: Ledger with Teal, Petrol and Ink palettes (Clean) and Carbon (Brutal)](005-new-colors.md) — P2, M, depends on: 001 — **TODO** (revised 2026-11-16)
 - **006** — [Main menu landmark and a skip link](006-nav-landmark-and-skip-link.md) — P3, S, depends on: none — **TODO**
 
 ## Dependency notes
@@ -28,12 +28,16 @@ REJECTED (with one-line rationale).
 - 003 and 004 both touch the signed-in entry points. If 003 lands first, 004's
   test covers its new action automatically. If 004 lands first, 003's new
   action must pass 004's test (it does: it calls `requireOrganizationId()`).
-- 005 and 006 both add or change one E2E file each (`e2e/settings.spec.ts`,
-  `e2e/a11y.spec.ts`); they do not overlap.
-- The `feat/dashboard` branch edits `e2e/invoices.spec.ts`,
-  `src/lib/invoices/queries.ts` and `src/app/(app)/invoices/page.tsx`. No
-  plan here edits those files, on purpose. Merge that branch first if you
-  can; the plans' drift checks will then flag anything that moved.
+- 005 and 006 both add or change E2E files (`e2e/settings.spec.ts` and one
+  assertion in `e2e/invoices.spec.ts`; `e2e/a11y.spec.ts`); they do not
+  overlap.
+- 005 adds a migration (the `ui_palette` default). If another plan or branch
+  adds one first, let `bun run db:generate` number it; never hand-number.
+- The `feat/dashboard` branch (merged to `main` since these plans were
+  written) edited `e2e/invoices.spec.ts`, `src/lib/invoices/queries.ts` and
+  `src/app/(app)/invoices/page.tsx`. Only 005 touches one of them, a single
+  assertion in `e2e/invoices.spec.ts`, found by its text. The plans' drift
+  checks will flag anything else that moved.
 
 ## Note for the dashboard thread (not a plan)
 
