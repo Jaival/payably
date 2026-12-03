@@ -55,7 +55,7 @@ export function ProfileForm({ name, email }: ProfileFormProps) {
       <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <CardHeader>
           <CardTitle>Profile</CardTitle>
-          <CardDescription>How you appear in Invoicely.</CardDescription>
+          <CardDescription>How you appear in Payably.</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>

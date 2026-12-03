@@ -11,7 +11,7 @@ import {
   Text,
 } from '@react-email/components'
 
-// Shared shell for Invoicely's account emails: one heading, a short
+// Shared shell for Payably's account emails: one heading, a short
 // explanation, one button, and the link spelled out for clients that
 // block buttons.
 
@@ -38,7 +38,7 @@ export function ActionEmail({
       <Preview>{preview}</Preview>
       <Body style={body}>
         <Container style={container}>
-          <Text style={brand}>Invoicely</Text>
+          <Text style={brand}>Payably</Text>
           <Heading style={title}>{heading}</Heading>
           <Text style={paragraph}>{intro}</Text>
           <Section style={{ margin: '24px 0' }}>

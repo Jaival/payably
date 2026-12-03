@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Invoicely: create, send, and get paid for invoices'
+export const alt = 'Payably: create, send, and get paid for invoices'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -36,7 +36,7 @@ export default async function Image() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={iconSrc} width={128} height={128} alt="" />
         <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: -3 }}>
-          Invoicely
+          Payably
         </div>
       </div>
       <div

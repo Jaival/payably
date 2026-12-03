@@ -32,7 +32,7 @@ export const googleEnabled = !!(
 )
 
 export const auth = betterAuth({
-  appName: 'Invoicely',
+  appName: 'Payably',
   baseURL: clientEnv.NEXT_PUBLIC_APP_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: 'pg', schema }),
@@ -92,7 +92,7 @@ export const auth = betterAuth({
       waitUntil(
         sendEmail({
           to: user.email,
-          subject: 'Reset your Invoicely password',
+          subject: 'Reset your Payably password',
           react: ResetPasswordEmail({ name: user.name, url }),
         }),
       )
@@ -107,7 +107,7 @@ export const auth = betterAuth({
       waitUntil(
         sendEmail({
           to: user.email,
-          subject: 'Confirm your email for Invoicely',
+          subject: 'Confirm your email for Payably',
           react: VerifyEmail({ name: user.name, url }),
         }),
       )

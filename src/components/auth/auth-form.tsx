@@ -26,7 +26,7 @@ const copy = {
     title: 'Sign in',
     description: 'Welcome back. Sign in to your account.',
     submit: 'Sign in',
-    switchPrompt: 'New to Invoicely?',
+    switchPrompt: 'New to Payably?',
     switchLabel: 'Create an account',
     switchHref: '/sign-up',
   },

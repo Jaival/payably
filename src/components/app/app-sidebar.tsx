@@ -42,7 +42,7 @@ export function AppSidebar({ organizationName, user }: AppSidebarProps) {
                   <Logo className="size-8" />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-semibold">Invoicely</span>
+                  <span className="truncate font-semibold">Payably</span>
                   <span className="truncate text-xs text-muted-foreground">
                     {organizationName}
                   </span>

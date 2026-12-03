@@ -4,7 +4,7 @@
 
 ## Goal
 
-Run Invoicely on Kubernetes with declarative, Git-driven deployments and full metrics and alerting.
+Run Payably on Kubernetes with declarative, Git-driven deployments and full metrics and alerting.
 
 ## What you'll learn
 
@@ -29,7 +29,7 @@ Database: managed Postgres (recommended) or a Postgres operator in-cluster
 ## Steps
 
 1. [ ] Local cluster first: `kind` or `k3d`; deploy with raw manifests to learn the primitives
-2. [ ] Convert the manifests into a Helm chart (`charts/invoicely`) with values per environment
+2. [ ] Convert the manifests into a Helm chart (`charts/payably`) with values per environment
 3. [ ] Ingress controller + cert-manager for TLS
 4. [ ] Secrets: Sealed Secrets or External Secrets Operator (never plain secrets in Git)
 5. [ ] Migration Job as an Argo CD pre-sync hook

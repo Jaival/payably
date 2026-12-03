@@ -28,15 +28,15 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
   title: {
-    default: 'Invoicely',
-    template: '%s · Invoicely',
+    default: 'Payably',
+    template: '%s · Payably',
   },
   description,
-  applicationName: 'Invoicely',
+  applicationName: 'Payably',
   openGraph: {
     type: 'website',
-    siteName: 'Invoicely',
-    title: 'Invoicely',
+    siteName: 'Payably',
+    title: 'Payably',
     description,
   },
   twitter: {
