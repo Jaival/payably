@@ -86,7 +86,7 @@ export default async function PublicInvoicePage({ params }: Props) {
         </Card>
         <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground print:hidden">
           <Logo className="size-4" />
-          Sent with Invoicely
+          Sent with Payably
         </p>
       </main>
     </div>

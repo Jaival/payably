@@ -12,7 +12,7 @@ if (process.env.VERCEL_ENV === 'production') {
 
 const demo = {
   name: 'Demo User',
-  email: 'demo@invoicely.dev',
+  email: 'demo@payably.dev',
   password: 'demo-password-123',
 }
 

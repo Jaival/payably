@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>New colors: Ledger (Teal, Petrol, Ink) and Carbon</title>
+    <style>
+      .wrap {
+        display: grid;
+        gap: 30px;
+        font-family: var(--font-sans, system-ui, sans-serif);
+      }
+      .caption {
+        margin: 0 0 8px;
+        font-size: 13px;
+        color: var(--muted-foreground);
+      }
+      .caption b {
+        color: var(--foreground);
+        font-size: 14px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 560px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* One mock screen. Colors come from the theme classes. */
+      .mock {
+        display: grid;
+        grid-template-columns: 78px 1fr;
+        background: var(--m-bg);
+        color: var(--m-fg);
+        border: 1px solid var(--m-border);
+        font-size: 11px;
+        line-height: 1.4;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .side {
+        background: var(--m-sidebar);
+        border-right: 1px solid var(--m-border);
+        padding: 10px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 12px;
+        padding: 2px 6px 8px;
+      }
+      .nav {
+        padding: 5px 6px;
+      }
+      .nav.on {
+        background: var(--m-accent);
+        color: var(--m-accent-fg);
+        font-weight: 600;
+      }
+      .main {
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .top h3 {
+        margin: 0;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+      .btn {
+        background: var(--m-primary);
+        color: var(--m-primary-fg);
+        padding: 6px 10px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stat {
+        background: var(--m-card);
+        border: 1px solid var(--m-border);
+        padding: 8px;
+      }
+      .stat span {
+        display: block;
+        color: var(--m-muted-fg);
+        font-size: 10px;
+      }
+      .stat strong {
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat.late strong {
+        color: var(--m-destructive);
+      }
+      .stat.paid strong {
+        color: var(--m-primary);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--m-card);
+        border: 1px solid var(--m-border);
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px 7px;
+        border-bottom: 1px solid var(--m-border);
+        white-space: nowrap;
+      }
+      th {
+        font-weight: 600;
+        color: var(--m-muted-fg);
+        font-size: 10px;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .badge {
+        display: inline-block;
+        padding: 1px 6px;
+        font-size: 10px;
+        font-weight: 600;
+        border: 1px solid transparent;
+      }
+      .b-paid {
+        background: var(--m-primary);
+        color: var(--m-primary-fg);
+      }
+      .b-late {
+        background: var(--m-destructive);
+        color: var(--m-destructive-fg);
+      }
+      .b-sent {
+        background: var(--m-muted);
+        color: var(--m-fg);
+      }
+      .b-part {
+        border-color: var(--m-primary);
+        color: var(--m-primary);
+      }
+      .b-draft {
+        border-color: var(--m-border);
+        color: var(--m-muted-fg);
+      }
+      .link {
+        color: var(--m-primary);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      /* Ledger (Clean): the shared base. The palette sets primary and accent. */
+      .ledger {
+        --m-bg: #fbfaf7;
+        --m-fg: #1a1a17;
+        --m-card: #ffffff;
+        --m-sidebar: #f6f4ee;
+        --m-muted: #f1efe9;
+        --m-muted-fg: #66635b;
+        --m-border: #e2dfd6;
+        --m-primary-fg: #ffffff;
+        --m-destructive: #b42318;
+        --m-destructive-fg: #ffffff;
+      }
+      .ledger.night {
+        --m-bg: #111311;
+        --m-fg: #ecebe4;
+        --m-card: #191c19;
+        --m-sidebar: #191c19;
+        --m-muted: #232723;
+        --m-muted-fg: #a3a69c;
+        --m-border: #2c312c;
+        --m-destructive: #f97066;
+        --m-destructive-fg: #1a0a08;
+      }
+
+      /* Carbon (Brutal): thick ink borders, hard shadows, loud statuses. */
+      .carbon {
+        --m-ink: #0a0a0a;
+        --m-bg: #f2eee4;
+        --m-fg: #0a0a0a;
+        --m-card: #fffdf7;
+        --m-sidebar: #fffdf7;
+        --m-muted: #e6e0d0;
+        --m-muted-fg: #4a4740;
+        --m-border: #0a0a0a;
+        --m-primary: #ffd400;
+        --m-primary-fg: #0a0a0a;
+        --m-accent: #c9beff;
+        --m-accent-fg: #0a0a0a;
+        --m-shadow: #0a0a0a;
+        --s-late: #ff4d2e;
+        --s-sent: #5cc8ff;
+        --s-paid: #3ddc84;
+        --s-draft: #d6d2c6;
+        border-width: 2px;
+      }
+      .carbon.night {
+        --m-bg: #121212;
+        --m-fg: #fbf6e9;
+        --m-card: #1e1e1e;
+        --m-sidebar: #1e1e1e;
+        --m-muted: #2a2a2a;
+        --m-muted-fg: #b8b2a4;
+        --m-border: #fbf6e9;
+        --m-shadow: #fbf6e9;
+      }
+      .carbon .side {
+        border-right-width: 2px;
+      }
+      .carbon .nav.on {
+        border: 2px solid var(--m-border);
+        box-shadow: 3px 3px 0 var(--m-shadow);
+      }
+      .carbon .btn,
+      .carbon .stat,
+      .carbon table {
+        border: 2px solid var(--m-border);
+        box-shadow: 4px 4px 0 var(--m-shadow);
+      }
+      .carbon .stat strong,
+      .carbon td.num {
+        font-family: var(--font-mono, ui-monospace, monospace);
+      }
+      .carbon .stat span {
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 600;
+        font-size: 9px;
+      }
+      .carbon .stat.late {
+        background: var(--s-late);
+      }
+      .carbon .stat.paid {
+        background: var(--s-paid);
+      }
+      .carbon .stat.late span,
+      .carbon .stat.paid span,
+      .carbon .stat.late strong,
+      .carbon .stat.paid strong {
+        color: var(--m-ink);
+      }
+      .carbon th {
+        background: var(--m-fg);
+        color: var(--m-bg);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 9px;
+      }
+      .carbon th,
+      .carbon td {
+        border-bottom-color: var(--m-border);
+      }
+      .carbon .badge {
+        border: 2px solid var(--m-border);
+        color: var(--m-ink);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 9px;
+        font-weight: 700;
+      }
+      .carbon .b-paid {
+        background: var(--s-paid);
+      }
+      .carbon .b-late {
+        background: var(--s-late);
+      }
+      .carbon .b-sent {
+        background: var(--s-sent);
+      }
+      .carbon .b-part {
+        background: linear-gradient(
+          135deg,
+          var(--s-paid) 50%,
+          var(--s-sent) 50%
+        );
+      }
+      .carbon .b-draft {
+        background: var(--s-draft);
+      }
+      /* Palette colors are too light for text on Brutal's paper. */
+      .carbon .link {
+        color: var(--m-fg);
+      }
+
+      /* Palette strip */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 10px;
+        padding: 3px 6px;
+        border: 1px solid var(--border);
+        color: var(--foreground);
+      }
+      .chip i {
+        width: 10px;
+        height: 10px;
+        display: inline-block;
+        border: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="wrap"></div>
+    <script>
+      // Hand-built from the tokens in plans/005-new-colors.md. Not the app:
+      // fonts and spacing are approximate. Rows match the seed in plan 001.
+      const palettes = [
+        {
+          name: 'Ledger: Teal',
+          note: 'the default Clean palette',
+          light: { primary: '#0b6b6b', accent: '#e3f2f1', accentFg: '#0a3b3b' },
+          dark: {
+            primary: '#3dd6c6',
+            primaryFg: '#052826',
+            accent: '#1b3231',
+            accentFg: '#d2f4f0',
+          },
+        },
+        {
+          name: 'Ledger: Petrol',
+          note: 'more blue',
+          light: { primary: '#0f5c6e', accent: '#e2f0f4', accentFg: '#0a3440' },
+          dark: {
+            primary: '#5ccbe0',
+            primaryFg: '#04262e',
+            accent: '#1a3038',
+            accentFg: '#d3f0f7',
+          },
+        },
+        {
+          name: 'Ledger: Ink',
+          note: 'pen ink on paper',
+          light: { primary: '#1f3f7a', accent: '#e6ecf7', accentFg: '#14274d' },
+          dark: {
+            primary: '#8fb4ff',
+            primaryFg: '#0a1a3a',
+            accent: '#1c2740',
+            accentFg: '#dbe6ff',
+          },
+        },
+      ]
+
+      const rows = [
+        ['Northwind Studio', '€2,856.00', 'b-late', 'Overdue'],
+        ['Aster &amp; Finch', '€4,046.00', 'b-sent', 'Sent'],
+        ['Northwind Studio', '€1,785.00', 'b-part', 'Part paid'],
+        ['Lumen Labs', '€1,428.00', 'b-paid', 'Paid'],
+        ['Lumen Labs', '$900.00', 'b-draft', 'Draft'],
+      ]
+
+      const vars = {
+        primary: '--m-primary',
+        primaryFg: '--m-primary-fg',
+        accent: '--m-accent',
+        accentFg: '--m-accent-fg',
+      }
+
+      const mock = (classes, colors = {}) => `
+        <div class="mock ${classes}" style="${Object.entries(colors)
+          .map(([key, value]) => `${vars[key]}:${value}`)
+          .join(';')}">
+          <div class="side">
+            <div class="brand">Payably</div>
+            <div class="nav">Dashboard</div>
+            <div class="nav on">Invoices</div>
+            <div class="nav">Clients</div>
+          </div>
+          <div class="main">
+            <div class="top"><h3>Invoices</h3><div class="btn">+ New invoice</div></div>
+            <div class="stats">
+              <div class="stat late"><span>Overdue</span><strong>€2,856.00</strong></div>
+              <div class="stat paid"><span>Paid this month</span><strong>€1,928.00</strong></div>
+            </div>
+            <table>
+              <tr><th>Client</th><th class="num">Total</th><th>Status</th></tr>
+              ${rows
+                .map(
+                  ([client, total, badge, label]) =>
+                    `<tr><td>${client}</td><td class="num">${total}</td><td><span class="badge ${badge}">${label}</span></td></tr>`,
+                )
+                .join('')}
+            </table>
+            <div><span class="link">View all invoices</span></div>
+          </div>
+        </div>`
+
+      const chip = (label, hex) =>
+        `<span class="chip"><i style="background:${hex}"></i>${label} ${hex.toUpperCase()}</span>`
+
+      const section = (name, note, pair, chips) => `
+        <section>
+          <p class="caption"><b>${name}</b> — ${note}</p>
+          <div class="pair">${pair}</div>
+          <div class="chips">${chips}</div>
+        </section>`
+
+      document.getElementById('wrap').innerHTML =
+        palettes
+          .map(({ name, note, light, dark }) =>
+            section(
+              name,
+              note,
+              mock('ledger', light) + mock('ledger night', dark),
+              chip('light', light.primary) +
+                chip('light tint', light.accent) +
+                chip('dark', dark.primary) +
+                chip('dark tint', dark.accent),
+            ),
+          )
+          .join('') +
+        section(
+          'Carbon',
+          'the one Brutal palette (replaces Emerald and Sunshine)',
+          mock('carbon') + mock('carbon night'),
+          chip('action', '#ffd400') +
+            chip('highlight', '#c9beff') +
+            chip('overdue', '#ff4d2e') +
+            chip('sent', '#5cc8ff') +
+            chip('paid', '#3ddc84') +
+            chip('draft', '#d6d2c6'),
+        )
+    </script>
+  </body>
+</html>

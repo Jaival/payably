@@ -1,6 +1,6 @@
-# Invoicely Roadmap
+# Payably Roadmap
 
-Invoicely is a learning project that aims to become a real product: a polished invoicing SaaS for
+Payably is a learning project that aims to become a real product: a polished invoicing SaaS for
 freelancers (teams later), built with production-grade practices and a progressive DevOps track.
 
 Phases have no time estimates: the first ones took days, not weeks. Each phase ends with a "Done when".
@@ -40,7 +40,7 @@ DevOps stages are interleaved with feature work so the app is live from Phase 0 
 - [x] Migrate Tailwind 3 → v4 and re-sync shadcn/ui components
 - [x] Migrate ESLint to flat config; keep Prettier + Tailwind plugin
 - [x] Upgrade husky + commitlint + commitizen
-- [x] Replace the create-next-app page and metadata with an Invoicely landing placeholder
+- [x] Replace the create-next-app page and metadata with an Payably landing placeholder
 - [x] Set up Vitest and Playwright with one smoke test each
 - [x] GitHub Actions CI: install → lint → typecheck → unit tests → build → E2E
 - [x] Add `.env.example` and typed env validation
@@ -157,10 +157,10 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
 
 ### Stripe Connect setup
 
-Invoicely is software; the freelancer is the merchant. Charges are direct charges on the user's
+Payably is software; the freelancer is the merchant. Charges are direct charges on the user's
 connected account, so the client's statement shows the freelancer, and refunds, disputes and payouts
-happen in the user's own Stripe Dashboard. Stripe, not Invoicely, is responsible for negative balances.
-Invoicely only mirrors refunds and disputes onto the invoice. No platform fee in v1; revenue comes from
+happen in the user's own Stripe Dashboard. Stripe, not Payably, is responsible for negative balances.
+Payably only mirrors refunds and disputes onto the invoice. No platform fee in v1; revenue comes from
 the freemium plan.
 
 ### Overpayment policy

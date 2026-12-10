@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 
-// The Invoicely mark. Keep in sync with src/app/icon.svg.
+// The Payably mark. Keep in sync with src/app/icon.svg.
 export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden {...props}>

@@ -5,7 +5,7 @@ import { NewInvoiceEmail } from './new-invoice'
 import { ResetPasswordEmail } from './reset-password'
 import { VerifyEmail } from './verify-email'
 
-const url = 'https://invoicely.example/api/auth/verify-email?token=abc&x=1'
+const url = 'https://payably.example/api/auth/verify-email?token=abc&x=1'
 
 describe('account emails', () => {
   it('verification email greets the user and carries the link', async () => {
@@ -25,7 +25,7 @@ describe('account emails', () => {
 
 describe('invoice emails', () => {
   it('names the business, amount and due date, and links the invoice', async () => {
-    const link = 'https://invoicely.example/i/abc'
+    const link = 'https://payably.example/i/abc'
     const text = await render(
       NewInvoiceEmail({
         businessName: 'Acme',

@@ -182,8 +182,8 @@ export function InvoicePdf({
     <Document
       title={`Invoice ${invoice.number}`}
       author={business?.name}
-      creator="Invoicely"
-      producer="Invoicely"
+      creator="Payably"
+      producer="Payably"
     >
       <Page size="A4" style={[styles.page, b?.page]}>
         <View style={styles.header}>
