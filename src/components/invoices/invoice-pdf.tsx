@@ -36,14 +36,14 @@ type InvoicePdfProps = {
 // next.config.ts ships the folder with the routes that render PDFs.
 const fonts = path.join(process.cwd(), 'src/components/invoices/fonts')
 Font.register({
-  family: 'Space Grotesk',
-  src: path.join(fonts, 'SpaceGrotesk-Bold.ttf'),
+  family: 'Plus Jakarta Sans',
+  src: path.join(fonts, 'PlusJakartaSans-Bold.ttf'),
 })
 Font.register({
-  family: 'JetBrains Mono',
+  family: 'Geist Mono',
   fonts: [
-    { src: path.join(fonts, 'JetBrainsMono-Regular.ttf') },
-    { src: path.join(fonts, 'JetBrainsMono-Bold.ttf'), fontWeight: 'bold' },
+    { src: path.join(fonts, 'GeistMono-Regular.ttf') },
+    { src: path.join(fonts, 'GeistMono-Bold.ttf'), fontWeight: 'bold' },
   ],
 })
 
@@ -102,8 +102,8 @@ const styles = StyleSheet.create({
   notes: { flexDirection: 'row', gap: 24, marginTop: 32 },
 })
 
-// The Brutal style on paper: black ink and borders, the palette's colors
-// (as in globals.css), Space Grotesk headings and JetBrains Mono figures.
+// The Brutal style on paper: black ink and borders, Carbon's colors
+// (as in globals.css), Plus Jakarta Sans headings and Geist Mono figures.
 // No shadows. Added on top of the styles above.
 const ink = '#0a0a0a'
 // Brutal's one palette, Carbon (as in globals.css).
@@ -114,7 +114,7 @@ function brutalStyles() {
   return StyleSheet.create({
     page: { color: ink },
     title: {
-      fontFamily: 'Space Grotesk',
+      fontFamily: 'Plus Jakarta Sans',
       color: ink,
       backgroundColor: action,
       borderWidth: 2,
@@ -125,17 +125,17 @@ function brutalStyles() {
       paddingBottom: 4,
     },
     number: {
-      fontFamily: 'JetBrains Mono',
+      fontFamily: 'Geist Mono',
       marginTop: 8,
       alignSelf: 'flex-end',
     },
     // Loud tilts the title on paper too; the dots stay on screens.
     loudTitle: { transform: 'rotate(-3deg)' },
-    heading: { fontFamily: 'Space Grotesk' },
-    figures: { fontFamily: 'JetBrains Mono', fontSize: 9 },
+    heading: { fontFamily: 'Plus Jakarta Sans' },
+    figures: { fontFamily: 'Geist Mono', fontSize: 9 },
     row: { borderBottomColor: ink, paddingHorizontal: 4 },
     headRow: {
-      fontFamily: 'Space Grotesk',
+      fontFamily: 'Plus Jakarta Sans',
       color: ink,
       backgroundColor: tint,
       borderTopWidth: 2,
@@ -148,7 +148,7 @@ function brutalStyles() {
       paddingHorizontal: 6,
       paddingBottom: 6,
     },
-    grandTotalAmount: { fontFamily: 'JetBrains Mono', fontWeight: 'bold' },
+    grandTotalAmount: { fontFamily: 'Geist Mono', fontWeight: 'bold' },
   })
 }
 

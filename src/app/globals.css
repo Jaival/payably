@@ -116,8 +116,8 @@
   --sidebar-accent-foreground: #0a3b3b;
   --sidebar-border: #e2dfd6;
   --sidebar-ring: #0b6b6b;
-  --heading: var(--font-space-grotesk);
-  --figures: var(--font-jetbrains-mono);
+  --heading: var(--font-plus-jakarta-sans);
+  --figures: var(--font-geist-mono);
   --destructive-foreground: #ffffff;
 }
 
@@ -267,8 +267,8 @@
   /* Status colors are bright in light and dark, so their text is dark. */
   --status-foreground: #0a0a0a;
   --destructive-foreground: #ffffff;
-  --heading: var(--font-space-grotesk);
-  --figures: var(--font-jetbrains-mono);
+  --heading: var(--font-plus-jakarta-sans);
+  --figures: var(--font-geist-mono);
   /* Loud's dotted paper. */
   --dot: #ddd5c0;
 }
@@ -321,7 +321,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-instrument-sans);
   --font-heading: var(--heading);
   --font-figures: var(--figures);
   --color-status-overdue: var(--status-overdue);

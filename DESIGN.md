@@ -18,5 +18,5 @@
   - **Ledger (Mix A, default)**: Slim sidebar rail with pinned `+ New invoice`, ruled 3-column balance strip with an embedded 6px proportional cashflow bar, full ruled register table, uppercase rubber-stamp status badges, and torn-edge invoice sheets.
   - **Split (Mix C)**: Same slim sidebar rail and full ruled register table, with an open 9px proportional cashflow bar + inline legend and high-contrast filled status badges.
   - **Brutal (Carbon)**: Thick black/cream borders, hard offset shadows, yellow actions, lilac nav highlights, non-colliding status fills, optional Loud mode.
-- **Typography**: `Space Grotesk` for headings/display, `Inter` for body/forms, and `JetBrains Mono` for all figures, invoice numbers, and dates across every style.
+- **Typography**: `Plus Jakarta Sans` for headings/display, `Instrument Sans` for body/forms, and `Geist Mono` for all figures, invoice numbers, and dates across every style (including Brutal PDFs).
 - **Accessibility**: Main sidebar navigation landmark (`<nav aria-label="Main">`), first-tab-stop `Skip to content` link to `#main-content`, AA contrast on every pair.

@@ -5,17 +5,24 @@ import { appearanceAttributes, userAppearance } from '@/lib/appearance'
 import { getSession } from '@/lib/session'
 import { cn } from 'cn'
 import type { Metadata, Viewport } from 'next'
-import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
+import {
+  Geist_Mono,
+  Instrument_Sans,
+  Plus_Jakarta_Sans,
+} from 'next/font/google'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const spaceGrotesk = Space_Grotesk({
+const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
-  variable: '--font-space-grotesk',
+  variable: '--font-instrument-sans',
 })
-const jetBrainsMono = JetBrains_Mono({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
+  variable: '--font-plus-jakarta-sans',
+})
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
 })
 
 const description =
@@ -61,9 +68,9 @@ export default async function RootLayout({
     <html
       lang="en"
       className={cn(
-        inter.variable,
-        spaceGrotesk.variable,
-        jetBrainsMono.variable,
+        instrumentSans.variable,
+        plusJakartaSans.variable,
+        geistMono.variable,
       )}
       {...appearanceAttributes(appearance)}
       suppressHydrationWarning

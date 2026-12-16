@@ -52,7 +52,7 @@ describe('InvoicePdf', () => {
       }),
     )
     const text = pdf.toString('latin1')
-    expect(text).toContain('SpaceGrotesk')
-    expect(text).toContain('JetBrainsMono')
+    expect(text).toContain('PlusJakartaSans')
+    expect(text).toContain('GeistMono')
   })
 })

@@ -631,6 +631,6 @@ test("clients see invoices in the business's public style", async ({
   await expect(download).toHaveCSS('box-shadow', hardShadow)
   const pdf = await client.request.get(`${link}/pdf`)
   expect(pdf.headers()['content-type']).toBe('application/pdf')
-  expect((await pdf.body()).toString('latin1')).toContain('SpaceGrotesk')
+  expect((await pdf.body()).toString('latin1')).toContain('PlusJakartaSans')
   await context.close()
 })
