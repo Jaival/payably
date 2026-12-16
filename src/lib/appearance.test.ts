@@ -6,20 +6,27 @@ import {
   userAppearance,
 } from './appearance'
 
-const fallback = { style: 'clean', palette: 'emerald', strength: 'full' }
+const fallback = { style: 'clean', palette: 'teal', strength: 'full' }
 
 describe('userAppearance', () => {
   it('reads the saved style, palette and strength', () => {
     expect(
       userAppearance({
         uiStyle: 'brutal',
-        uiPalette: 'sunshine',
+        uiPalette: 'petrol',
         uiStrength: 'loud',
       }),
-    ).toEqual({ style: 'brutal', palette: 'sunshine', strength: 'loud' })
+    ).toEqual({ style: 'brutal', palette: 'petrol', strength: 'loud' })
+    expect(
+      userAppearance({
+        uiStyle: 'split',
+        uiPalette: 'ink',
+        uiStrength: 'full',
+      }),
+    ).toEqual({ style: 'split', palette: 'ink', strength: 'full' })
   })
 
-  it('falls back to Clean, Emerald and Full when signed out or unset', () => {
+  it('falls back to Clean, Teal and Full when signed out or unset', () => {
     expect(userAppearance(undefined)).toEqual(fallback)
     expect(
       userAppearance({ uiStyle: null, uiPalette: null, uiStrength: null }),
@@ -30,7 +37,7 @@ describe('userAppearance', () => {
     expect(
       userAppearance({
         uiStyle: 'retro',
-        uiPalette: 'neon',
+        uiPalette: 'emerald',
         uiStrength: 'max',
       }),
     ).toEqual(fallback)
@@ -38,68 +45,80 @@ describe('userAppearance', () => {
 })
 
 describe('appearanceAttributes', () => {
-  it('sets nothing for Clean, so pages look as before', () => {
+  it('sets the palette for Clean (Ledger) and both style and palette for Split', () => {
     expect(
       appearanceAttributes({
         style: 'clean',
-        palette: 'sunshine',
+        palette: 'petrol',
         strength: 'loud',
       }),
-    ).toEqual({})
+    ).toEqual({ 'data-palette': 'petrol' })
+    expect(
+      appearanceAttributes({
+        style: 'split',
+        palette: 'ink',
+        strength: 'loud',
+      }),
+    ).toEqual({ 'data-style': 'split', 'data-palette': 'ink' })
   })
 
-  it('sets the palette for Brutal, and the strength when Loud', () => {
+  it('sets the style for Brutal, and the strength when Loud', () => {
     expect(
       appearanceAttributes({
         style: 'brutal',
-        palette: 'emerald',
+        palette: 'teal',
         strength: 'full',
       }),
-    ).toEqual({ 'data-style': 'brutal', 'data-palette': 'emerald' })
+    ).toEqual({ 'data-style': 'brutal' })
     expect(
       appearanceAttributes({
         style: 'brutal',
-        palette: 'sunshine',
+        palette: 'petrol',
         strength: 'loud',
       }),
     ).toEqual({
       'data-style': 'brutal',
-      'data-palette': 'sunshine',
       'data-strength': 'loud',
     })
   })
 })
 
 describe('appearanceScope', () => {
-  it('sets Clean and Full too, to undo a Brutal or Loud page around it', () => {
+  it('sets Clean, Split and Full too, to undo a Brutal or Loud page around it', () => {
     expect(
       appearanceScope({
         style: 'clean',
-        palette: 'sunshine',
+        palette: 'petrol',
         strength: 'loud',
       }),
-    ).toEqual({ 'data-style': 'clean' })
+    ).toEqual({ 'data-style': 'clean', 'data-palette': 'petrol' })
+    expect(
+      appearanceScope({
+        style: 'split',
+        palette: 'ink',
+        strength: 'loud',
+      }),
+    ).toEqual({ 'data-style': 'split', 'data-palette': 'ink' })
     expect(
       appearanceScope({
         style: 'brutal',
-        palette: 'emerald',
+        palette: 'teal',
         strength: 'full',
       }),
     ).toEqual({
       'data-style': 'brutal',
-      'data-palette': 'emerald',
       'data-strength': 'full',
     })
   })
 })
 
 describe('publicAppearance', () => {
-  const owner = { uiStyle: 'brutal', uiPalette: 'sunshine', uiStrength: 'loud' }
+  const owner = { uiStyle: 'brutal', uiPalette: 'petrol', uiStrength: 'loud' }
 
   it("follows the owner's style when set to match", () => {
     expect(publicAppearance('match', owner)).toEqual({
       style: 'brutal',
-      palette: 'sunshine',
+      palette: 'petrol',
       strength: 'loud',
     })
   })

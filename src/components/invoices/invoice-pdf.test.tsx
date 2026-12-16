@@ -48,7 +48,7 @@ describe('InvoicePdf', () => {
     const pdf = await renderToBuffer(
       InvoicePdf({
         invoice,
-        appearance: { style: 'brutal', palette: 'sunshine', strength: 'loud' },
+        appearance: { style: 'brutal', palette: 'petrol', strength: 'loud' },
       }),
     )
     const text = pdf.toString('latin1')

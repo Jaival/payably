@@ -28,7 +28,7 @@ export function ThemePicker() {
       type="single"
       variant="outline"
       aria-label="Theme"
-      value={mounted ? theme : undefined}
+      value={mounted ? (theme ?? '') : ''}
       // Radix sends "" when the active item is clicked again; keep the choice.
       onValueChange={(value) => value && setTheme(value)}
     >

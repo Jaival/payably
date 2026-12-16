@@ -1,23 +1,29 @@
 import type { SVGProps } from 'react'
 
-// The Payably mark. Keep in sync with src/app/icon.svg.
+// The Payably mark: a frameless torn receipt slip that follows the active
+// palette (Teal, Petrol, Ink) and gains an ink outline in Brutal Carbon.
+// Keep the geometry in sync with src/app/icon.svg.
 export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden {...props}>
-      <rect width="64" height="64" rx="14" fill="#0b1220" />
       <path
-        fill="#ffffff"
-        d="M16 13a2 2 0 0 1 2-2h28a2 2 0 0 1 2 2v39l-5.33-3-5.33 3-5.33-3-5.33 3-5.33-3-5.35 3z"
+        className="fill-primary brutal:stroke-foreground brutal:stroke-[4]"
+        d="M12 6h40v50l-6.67-5-6.66 5-6.67-5-6.67 5-6.66-5L12 56z"
       />
-      <rect x="23" y="18" width="18" height="3.5" rx="1.75" fill="#0b1220" />
-      <rect x="23" y="25" width="11" height="3.5" rx="1.75" fill="#0b1220" />
+      <rect
+        x="21"
+        y="14"
+        width="22"
+        height="3.5"
+        className="fill-primary-foreground opacity-50"
+      />
       <path
-        d="M24 37.5l5 4.5 10-10"
+        d="M22 30l7 7 14-14"
         fill="none"
-        stroke="#00bc7d"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        className="stroke-primary-foreground"
+        strokeWidth="6.5"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
       />
     </svg>
   )

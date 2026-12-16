@@ -47,8 +47,15 @@ Font.register({
   ],
 })
 
-// The brand's emerald and neutral greys; PDFs can't read the CSS theme.
-const colors = { accent: '#059669', muted: '#737373', border: '#e5e5e5' }
+// Ledger's teal and warm greys; PDFs can't read the CSS theme.
+const colors = { accent: '#0b6b6b', muted: '#66635b', border: '#e2dfd6' }
+
+// The Clean and Split palettes' action colors (as in globals.css, light).
+const cleanAccent: Record<Palette, string> = {
+  teal: '#0b6b6b',
+  petrol: '#0f5c6e',
+  ink: '#1f3f7a',
+}
 
 const styles = StyleSheet.create({
   page: {
@@ -99,16 +106,11 @@ const styles = StyleSheet.create({
 // (as in globals.css), Space Grotesk headings and JetBrains Mono figures.
 // No shadows. Added on top of the styles above.
 const ink = '#0a0a0a'
-const brutalColors: Record<
-  Palette,
-  { action: string; highlight: string; tint: string }
-> = {
-  emerald: { action: '#10b981', highlight: '#6ee7b7', tint: '#f3ecd8' },
-  sunshine: { action: '#ffd23f', highlight: '#ff7ab6', tint: '#f7e8bd' },
-}
+// Brutal's one palette, Carbon (as in globals.css).
+const carbon = { action: '#ffd400', highlight: '#c9beff', tint: '#e6e0d0' }
 
-function brutalStyles(palette: Palette) {
-  const { action, highlight, tint } = brutalColors[palette]
+function brutalStyles() {
+  const { action, highlight, tint } = carbon
   return StyleSheet.create({
     page: { color: ink },
     title: {
@@ -150,10 +152,7 @@ function brutalStyles(palette: Palette) {
   })
 }
 
-const brutal = {
-  emerald: brutalStyles('emerald'),
-  sunshine: brutalStyles('sunshine'),
-}
+const brutal = brutalStyles()
 
 type BrutalStyles = ReturnType<typeof brutalStyles>
 
@@ -172,8 +171,7 @@ export function InvoicePdf({
     ['Due', formatDate(invoice.dueDate)],
   ]
   if (invoice.paidOn) dates.push(['Paid', formatDate(invoice.paidOn)])
-  const b =
-    appearance.style === 'brutal' ? brutal[appearance.palette] : undefined
+  const b = appearance.style === 'brutal' ? brutal : undefined
   const loud = appearance.strength === 'loud'
   const cell = [styles.cell, b?.figures]
   const wideCell = [styles.wideCell, b?.figures]
@@ -195,7 +193,11 @@ export function InvoicePdf({
           )}
           <View>
             <Text
-              style={[styles.title, b?.title, loud ? b?.loudTitle : undefined]}
+              style={[
+                styles.title,
+                b ? b.title : { color: cleanAccent[appearance.palette] },
+                loud ? b?.loudTitle : undefined,
+              ]}
             >
               {invoice.status === 'void' ? 'VOID INVOICE' : 'INVOICE'}
             </Text>

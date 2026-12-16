@@ -351,7 +351,7 @@ const organizationProbes: Record<keyof typeof organizations, Probe> = {
     const ownerId = await createUser('Their owner')
     await db
       .update(user)
-      .set({ uiStyle: 'brutal', uiPalette: 'sunshine' })
+      .set({ uiStyle: 'brutal', uiPalette: 'petrol' })
       .where(eq(user.id, ownerId))
     await db.insert(member).values({
       organizationId: theirs.organizationId,
@@ -365,7 +365,7 @@ const organizationProbes: Record<keyof typeof organizations, Probe> = {
     })
     expect(
       await organizations.getPublicAppearance(theirs.organizationId),
-    ).toEqual({ style: 'brutal', palette: 'sunshine', strength: 'full' })
+    ).toEqual({ style: 'brutal', palette: 'petrol', strength: 'full' })
   },
   async upsertBusinessProfile() {
     await organizations.upsertBusinessProfile(

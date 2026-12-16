@@ -2,15 +2,18 @@ import * as z from 'zod'
 
 // How the app looks, saved on the account so it follows the user to every
 // device. Light and dark mode stay separate, saved in each browser.
-export const styles = ['clean', 'brutal'] as const
+// clean = Ledger (ruled balance strip + uppercase stamps);
+// split = Split (open cashflow bar + filled status badges);
+// brutal = Carbon (thick borders, hard shadows, bold status fills).
+export const styles = ['clean', 'split', 'brutal'] as const
 export type Style = (typeof styles)[number]
 
-// Palettes only apply to the Brutal style; Clean keeps its own colors.
-export const palettes = ['emerald', 'sunshine'] as const
+// Palettes apply to Ledger (clean) and Split; Brutal has one, Carbon.
+export const palettes = ['teal', 'petrol', 'ink'] as const
 export type Palette = (typeof palettes)[number]
 
-// So does strength. Loud adds a dotted background, big tilted titles,
-// tilted badges and stickers on top of Full.
+// Strength only applies to Brutal. Loud adds a dotted background, big tilted
+// titles, tilted badges and stickers on top of Full.
 export const strengths = ['full', 'loud'] as const
 export type Strength = (typeof strengths)[number]
 
@@ -24,7 +27,7 @@ export type Appearance = z.infer<typeof appearanceSchema>
 
 export const defaultAppearance: Appearance = {
   style: 'clean',
-  palette: 'emerald',
+  palette: 'teal',
   strength: 'full',
 }
 
@@ -49,20 +52,21 @@ export function userAppearance(
   }
 }
 
-// The attributes globals.css keys the style off, for <html>. Clean sets
-// none, so pages look as they always have; Full is Brutal without Loud.
+// The attributes globals.css keys the look off, for <html>. Clean (Ledger)
+// sets its palette; Split sets both style and palette; Brutal has one
+// palette, so it sets the style and, when Loud, the strength.
 export function appearanceAttributes({ style, palette, strength }: Appearance) {
-  if (style === 'clean') return {}
+  if (style === 'clean') return { 'data-palette': palette }
+  if (style === 'split') return { 'data-style': style, 'data-palette': palette }
   return {
     'data-style': style,
-    'data-palette': palette,
     ...(strength === 'loud' && { 'data-strength': strength }),
   }
 }
 
 // The same for an element that should look different from the page around
-// it, like a public invoice. Clean and Full are set too, to undo a Brutal
-// or Loud page around it.
+// it, like a public invoice. Clean, Split and Full are set too, to undo a
+// Brutal or Loud page around it.
 export function appearanceScope(appearance: Appearance) {
   return {
     'data-style': appearance.style,
@@ -74,7 +78,7 @@ export function appearanceScope(appearance: Appearance) {
 }
 
 // How a business's invoices look to its clients, on the public page and in
-// the PDF: always Clean, or the same style the owner uses in the app.
+// the PDF: always Clean (Ledger), or the same style the owner uses in the app.
 export const publicStyles = ['clean', 'match'] as const
 export type PublicStyle = (typeof publicStyles)[number]
 
