@@ -2,6 +2,7 @@ import { loudSticker } from '@/components/app/page-title'
 import { CopyLinkButton } from '@/components/invoices/copy-link-button'
 import {
   DuplicateButton,
+  EmailInvoiceButton,
   InvoiceActions,
 } from '@/components/invoices/invoice-actions'
 import { InvoiceActivity } from '@/components/invoices/invoice-activity'
@@ -96,6 +97,7 @@ export function InvoiceView({
               Download PDF
             </a>
           </Button>
+          {status !== 'void' && <EmailInvoiceButton id={invoice.id} />}
           <DuplicateButton id={invoice.id} />
           <InvoiceActions
             id={invoice.id}

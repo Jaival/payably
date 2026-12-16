@@ -1,6 +1,6 @@
 'use client'
 
-import { markVoid } from '@/app/(app)/invoices/actions'
+import { emailSentInvoice, markVoid } from '@/app/(app)/invoices/actions'
 import { RecordPaymentDialog } from '@/components/invoices/invoice-dialogs'
 import { useDuplicateInvoice } from '@/hooks/use-duplicate-invoice'
 import {
@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { isOwed, type DisplayStatus } from '@/lib/invoices/status'
-import { Copy, Loader2 } from 'lucide-react'
+import { Copy, Loader2, Mail } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
@@ -46,6 +46,26 @@ export function InvoiceActions({
       <RecordPayment id={id} balance={total - amountPaid} {...payment} />
       {amountPaid === 0 && <VoidInvoice id={id} />}
     </div>
+  )
+}
+
+// Emails the invoice to its client again, e.g. after a failed delivery.
+export function EmailInvoiceButton({ id }: { id: string }) {
+  const [pending, startTransition] = useTransition()
+
+  function onClick() {
+    startTransition(async () => {
+      const result = await emailSentInvoice(id)
+      if (result.status === 'error') toast.error(result.message)
+      else toast.success(`Emailed to ${result.emailedTo}`)
+    })
+  }
+
+  return (
+    <Button variant="outline" disabled={pending} onClick={onClick}>
+      {pending ? <Loader2 className="animate-spin" /> : <Mail />}
+      Email invoice
+    </Button>
   )
 }
 

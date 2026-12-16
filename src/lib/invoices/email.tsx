@@ -14,8 +14,11 @@ type SentInvoice = NonNullable<Awaited<ReturnType<typeof getInvoice>>>
 // PDF attached. Resolves to the address it went to, or undefined when it
 // didn't go: email is off, the client has no address, or delivery failed.
 // The invoice stays sent either way; the business can share the link.
-export async function emailInvoice(invoice: SentInvoice) {
-  const to = invoice.clientDetails?.email
+export async function emailInvoice(
+  invoice: SentInvoice,
+  // Where it goes: the address printed on the invoice unless given.
+  to: string | null | undefined = invoice.clientDetails?.email,
+) {
   const business = invoice.businessDetails
   if (!emailEnabled || !to || !invoice.number || !invoice.publicToken) {
     return undefined
