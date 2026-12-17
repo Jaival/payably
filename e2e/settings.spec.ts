@@ -72,24 +72,28 @@ test('pick the Brutal style, saved on the account', async ({ page }) => {
   const html = page.locator('html')
   await page.getByRole('radio', { name: 'Dark' }).click()
 
-  // Palettes only color Brutal.
-  await expect(page.getByRole('radio', { name: 'Sunshine' })).toBeDisabled()
+  // Palettes color Ledger and Split; strength only applies to Brutal.
+  await page.getByRole('radio', { name: 'Petrol' }).click()
+  await expect(html).toHaveAttribute('data-palette', 'petrol')
+  await expect(page.getByRole('radio', { name: 'Loud' })).toBeDisabled()
+  await page.getByRole('radio', { name: 'Split' }).click()
+  await expect(html).toHaveAttribute('data-style', 'split')
+  await expect(html).toHaveAttribute('data-palette', 'petrol')
+  await expect(page.getByRole('radio', { name: 'Loud' })).toBeDisabled()
   await page.getByRole('radio', { name: 'Brutal' }).click()
   await expect(html).toHaveAttribute('data-style', 'brutal')
-  await page.getByRole('radio', { name: 'Sunshine' }).click()
-  await expect(html).toHaveAttribute('data-palette', 'sunshine')
+  await expect(html).not.toHaveAttribute('data-palette')
+  await expect(page.getByRole('radio', { name: 'Petrol' })).toBeDisabled()
   // Brutal has a dark version: dark paper, cream ink.
   await expect(html).toHaveClass(/dark/)
   await expect(page.locator('body')).toHaveCSS(
     'background-color',
-    'rgb(22, 19, 11)',
+    'rgb(18, 18, 18)',
   )
 
   // The server sends it with the page, so it doesn't flash.
   const response = await page.request.get('/invoices')
-  expect(await response.text()).toMatch(
-    /<html[^>]*data-style="brutal" data-palette="sunshine"/,
-  )
+  expect(await response.text()).toMatch(/<html[^>]*data-style="brutal"/)
 
   // Loud turns it up, with a big tilted page title.
   await expect(html).not.toHaveAttribute('data-strength')
@@ -102,9 +106,10 @@ test('pick the Brutal style, saved on the account', async ({ page }) => {
   await page.getByRole('radio', { name: 'Full' }).click()
   await expect(html).not.toHaveAttribute('data-strength')
 
-  await page.getByRole('radio', { name: 'Clean' }).click()
+  await page.getByRole('radio', { name: 'Ledger' }).click()
   await expect(html).not.toHaveAttribute('data-style')
-  // Strength, like the palette, only applies to Brutal.
+  await expect(html).toHaveAttribute('data-palette', 'petrol')
+  // Strength only applies to Brutal.
   await expect(page.getByRole('radio', { name: 'Loud' })).toBeDisabled()
   await expect(html).toHaveClass(/dark/)
 })

@@ -9,15 +9,17 @@ import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
 const styleOptions: { value: Style; label: string }[] = [
-  { value: 'clean', label: 'Clean' },
+  { value: 'clean', label: 'Ledger' },
+  { value: 'split', label: 'Split' },
   { value: 'brutal', label: 'Brutal' },
 ]
 
 // Swatches match the palettes in globals.css: action, then highlight.
 const paletteOptions: { value: Palette; label: string; swatches: string[] }[] =
   [
-    { value: 'emerald', label: 'Emerald', swatches: ['#10b981', '#6ee7b7'] },
-    { value: 'sunshine', label: 'Sunshine', swatches: ['#ffd23f', '#ff7ab6'] },
+    { value: 'teal', label: 'Teal', swatches: ['#0b6b6b', '#e3f2f1'] },
+    { value: 'petrol', label: 'Petrol', swatches: ['#0f5c6e', '#e2f0f4'] },
+    { value: 'ink', label: 'Ink', swatches: ['#1f3f7a', '#e6ecf7'] },
   ]
 
 const strengthOptions: { value: Strength; label: string }[] = [
@@ -66,17 +68,19 @@ export function StylePicker({ saved }: { saved: Appearance }) {
           ))}
         </ToggleGroup>
         <FieldDescription>
-          Brutal has thick borders, hard shadows and bold colors.
+          Ledger pairs a ruled balance strip with rubber-stamp statuses. Split
+          uses an open cashflow bar and filled badges. Brutal adds thick
+          borders, hard shadows and bold colors.
         </FieldDescription>
       </Field>
-      <Field data-disabled={appearance.style === 'clean'}>
+      <Field data-disabled={appearance.style === 'brutal'}>
         <FieldLabel id="palette-label">Palette</FieldLabel>
         <ToggleGroup
           type="single"
           variant="outline"
           aria-labelledby="palette-label"
           value={appearance.palette}
-          disabled={appearance.style === 'clean'}
+          disabled={appearance.style === 'brutal'}
           onValueChange={(value) =>
             value && choose({ palette: value as Palette })
           }
@@ -96,16 +100,18 @@ export function StylePicker({ saved }: { saved: Appearance }) {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <FieldDescription>Colors for the Brutal style.</FieldDescription>
+        <FieldDescription>
+          Colors for Ledger and Split. Brutal uses Carbon.
+        </FieldDescription>
       </Field>
-      <Field data-disabled={appearance.style === 'clean'}>
+      <Field data-disabled={appearance.style !== 'brutal'}>
         <FieldLabel id="strength-label">Strength</FieldLabel>
         <ToggleGroup
           type="single"
           variant="outline"
           aria-labelledby="strength-label"
           value={appearance.strength}
-          disabled={appearance.style === 'clean'}
+          disabled={appearance.style !== 'brutal'}
           onValueChange={(value) =>
             value && choose({ strength: value as Strength })
           }

@@ -1,0 +1,1 @@
+ALTER TABLE "user" ALTER COLUMN "ui_palette" SET DEFAULT 'teal';

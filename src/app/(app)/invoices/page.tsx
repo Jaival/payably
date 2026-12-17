@@ -110,7 +110,7 @@ export default async function InvoicesPage({
   const heading = <PageTitle>Invoices</PageTitle>
   const lateCount = counts.overdue ?? 0
   const newInvoice = (
-    <Button asChild>
+    <Button asChild className="md:hidden">
       <Link href="/invoices/new">
         <Plus data-icon="inline-start" />
         New invoice
@@ -122,7 +122,7 @@ export default async function InvoicesPage({
     return (
       <>
         {heading}
-        <Empty className="panel">
+        <Empty className="max-w-xl flex-none panel py-12">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <FileText />
@@ -132,7 +132,14 @@ export default async function InvoicesPage({
               Create a draft, add what you did, and send it when it’s ready.
             </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent>{newInvoice}</EmptyContent>
+          <EmptyContent>
+            <Button asChild>
+              <Link href="/invoices/new">
+                <Plus data-icon="inline-start" />
+                Create first invoice
+              </Link>
+            </Button>
+          </EmptyContent>
         </Empty>
       </>
     )
@@ -218,7 +225,7 @@ export default async function InvoicesPage({
             today={today}
             className="sm:hidden"
           />
-          <div className="hidden panel sm:block">
+          <div className="hidden border-y bg-card sm:block brutal:panel">
             <Table>
               <TableHeader>
                 <TableRow>
