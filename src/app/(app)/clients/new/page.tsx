@@ -1,9 +1,11 @@
 import { ClientForm } from '@/components/clients/client-form'
+import { requireSession } from '@/lib/session'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'New client' }
 
-export default function NewClientPage() {
+export default async function NewClientPage() {
+  await requireSession()
   return (
     <div className="max-w-2xl">
       <ClientForm

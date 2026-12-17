@@ -16,7 +16,7 @@ REJECTED (with one-line rationale).
 - **001** — [The seed gives the demo account clients and invoices](001-seed-demo-data.md) — P1, S, depends on: none — **TODO**
 - **002** — [Replacing the logo no longer breaks sent invoices](002-keep-replaced-logos.md) — P1, S, depends on: none — **DONE**
 - **003** — [A sent invoice can be emailed again](003-email-sent-invoice-again.md) — P1, M, depends on: none — **TODO**
-- **004** — [A test fails when a signed-in entry point skips the session check](004-auth-guard-test.md) — P2, S, depends on: none — **TODO**
+- **004** — [A test fails when a signed-in entry point skips the session check](004-auth-guard-test.md) — P2, S, depends on: none — **DONE**
 - **005** — [New colors: Ledger with Teal, Petrol and Ink palettes (Clean) and Carbon (Brutal)](005-new-colors.md) — P2, M, depends on: 001 — **DONE** (applied with Mix A Ledger + Mix C Split + Logo D revamp)
 - **006** — [Main menu landmark and a skip link](006-nav-landmark-and-skip-link.md) — P3, S, depends on: none — **DONE**
 
