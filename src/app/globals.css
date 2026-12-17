@@ -4,42 +4,17 @@
 /*
  * Dark mode is for screens. Paper is white, so pages always print light.
  * Brutal's dark version is all in its tokens below, so dark: utilities,
- * which tune Clean's, skip it.
+ * which tune Ledger and Split, skip it — unless a nested Clean or Split
+ * element overrides Brutal inside it.
  */
 @custom-variant dark {
   @media screen {
-    &:is(.dark *):not(:where([data-style='brutal'], [data-style='brutal'] *)) {
-      @slot;
-    }
-  }
-}
-
-/*
- * Styles only the Brutal style, e.g. `brutal:shadow-brutal`. A page can
- * set its own style on an element, like the public invoice does for the
- * business's choice, and a Clean element inside Brutal stays Clean.
- */
-@custom-variant brutal {
-  &:where([data-style='brutal'], [data-style='brutal'] *):not(
-      :where([data-style='clean'], [data-style='clean'] *)
-    ) {
-    @slot;
-  }
-}
-
-/*
- * Brutal turned up (data-strength="loud"), e.g. `loud:-rotate-2`. Screens
- * only, so a printed invoice stays straight. An element set to Clean or
- * Full inside a Loud page stays calm.
- */
-@custom-variant loud {
-  @media screen {
-    &:where([data-strength='loud'], [data-strength='loud'] *):not(
-        :where(
-          [data-style='clean'],
-          [data-style='clean'] *,
-          [data-strength='full'],
-          [data-strength='full'] *
+    &:is(.dark *):not(
+        :where([data-style='brutal'], [data-style='brutal'] *):not(
+          :where(
+            [data-style='brutal'] [data-style]:not([data-style='brutal']),
+            [data-style='brutal'] [data-style]:not([data-style='brutal']) *
+          )
         )
       ) {
       @slot;
@@ -48,117 +23,235 @@
 }
 
 /*
- * Payably theme, built on shadcn/ui tokens.
- * Light: Neutral base. Dark: Slate base. Primary: Emerald in both. Radius 0.
- * Also the Clean style on an element inside Brutal.
+ * Styles only the Split layout variant (data-style="split"), e.g. filled
+ * status badges and the open cashflow bar. Nearest data-style wins when
+ * nested (e.g. a Brutal public invoice inside a Split page, or vice versa).
+ */
+@custom-variant split {
+  &:where([data-style='split'], [data-style='split'] *):not(
+      :where(
+        [data-style='split'] [data-style]:not([data-style='split']),
+        [data-style='split'] [data-style]:not([data-style='split']) *
+      )
+    ) {
+    @slot;
+  }
+}
+
+/*
+ * Styles only the Brutal style, e.g. `brutal:shadow-brutal`. Nearest
+ * data-style wins when nested, like a public invoice whose style differs
+ * from the signed-in visitor's own page.
+ */
+@custom-variant brutal {
+  &:where([data-style='brutal'], [data-style='brutal'] *):not(
+      :where(
+        [data-style='brutal'] [data-style]:not([data-style='brutal']),
+        [data-style='brutal'] [data-style]:not([data-style='brutal']) *
+      )
+    ) {
+    @slot;
+  }
+}
+
+/*
+ * Brutal turned up (data-strength="loud"), e.g. `loud:-rotate-2`. Screens
+ * only, so a printed invoice stays straight. An element set to Clean, Split
+ * or Full inside a Loud page stays calm.
+ */
+@custom-variant loud {
+  @media screen {
+    &:where([data-strength='loud'], [data-strength='loud'] *):not(
+        :where(
+          [data-strength='loud'] [data-style]:not([data-style='brutal']),
+          [data-strength='loud'] [data-style]:not([data-style='brutal']) *,
+          [data-strength='loud'] [data-strength='full'],
+          [data-strength='loud'] [data-strength='full'] *
+        )
+      ) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Payably theme, built on shadcn/ui tokens. Clean (Ledger) and Split share
+ * warm paper, near-black ink and one action color, in light and dark. Radius 0.
+ * The values here are the default palette, Teal; Petrol and Ink are further
+ * down. Also the Clean/Split style on an element inside Brutal. Every text
+ * pair is at least 4.5:1.
  */
 :root,
-[data-style='clean'] {
+[data-style='clean'],
+[data-style='split'] {
   --radius: 0rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.596 0.145 163.225);
-  --primary-foreground: oklch(0.979 0.021 166.113);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.596 0.145 163.225);
-  --chart-1: oklch(0.596 0.145 163.225);
+  --background: #fbfaf7;
+  --foreground: #1a1a17;
+  --card: #ffffff;
+  --card-foreground: #1a1a17;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a17;
+  --primary: #0b6b6b;
+  --primary-foreground: #ffffff;
+  --secondary: #f1efe9;
+  --secondary-foreground: #1a1a17;
+  --muted: #f1efe9;
+  --muted-foreground: #66635b;
+  --accent: #e3f2f1;
+  --accent-foreground: #0a3b3b;
+  --destructive: #b42318;
+  --border: #e2dfd6;
+  --input: #cfcabd;
+  --ring: #0b6b6b;
+  --chart-1: #0b6b6b;
   --chart-2: oklch(0.708 0 0);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.596 0.145 163.225);
-  --sidebar-primary-foreground: oklch(0.979 0.021 166.113);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.596 0.145 163.225);
-  --heading: var(--font-inter);
-  --figures: var(--font-inter);
+  --sidebar: #f6f4ee;
+  --sidebar-foreground: #1a1a17;
+  --sidebar-primary: #0b6b6b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3f2f1;
+  --sidebar-accent-foreground: #0a3b3b;
+  --sidebar-border: #e2dfd6;
+  --sidebar-ring: #0b6b6b;
+  --heading: var(--font-plus-jakarta-sans);
+  --figures: var(--font-geist-mono);
   --destructive-foreground: #ffffff;
 }
 
 @media screen {
   .dark,
-  .dark [data-style='clean'] {
-    --background: oklch(0.129 0.042 264.695);
-    --foreground: oklch(0.984 0.003 247.858);
-    --card: oklch(0.208 0.042 265.755);
-    --card-foreground: oklch(0.984 0.003 247.858);
-    --popover: oklch(0.208 0.042 265.755);
-    --popover-foreground: oklch(0.984 0.003 247.858);
-    --primary: oklch(0.696 0.17 162.48);
-    --primary-foreground: oklch(0.262 0.051 172.552);
-    --secondary: oklch(0.279 0.041 260.031);
-    --secondary-foreground: oklch(0.984 0.003 247.858);
-    --muted: oklch(0.279 0.041 260.031);
-    --muted-foreground: oklch(0.704 0.04 256.788);
-    --accent: oklch(0.279 0.041 260.031);
-    --accent-foreground: oklch(0.984 0.003 247.858);
-    --destructive: oklch(0.704 0.191 22.216);
+  .dark [data-style='clean'],
+  .dark [data-style='split'] {
+    --background: #111311;
+    --foreground: #ecebe4;
+    --card: #191c19;
+    --card-foreground: #ecebe4;
+    --popover: #191c19;
+    --popover-foreground: #ecebe4;
+    --primary: #3dd6c6;
+    --primary-foreground: #052826;
+    --secondary: #232723;
+    --secondary-foreground: #ecebe4;
+    --muted: #232723;
+    --muted-foreground: #a3a69c;
+    --accent: #1b3231;
+    --accent-foreground: #d2f4f0;
+    --destructive: #f97066;
+    --destructive-foreground: #1a0a08;
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.696 0.17 162.48);
-    --chart-1: oklch(0.696 0.17 162.48);
+    --ring: #3dd6c6;
+    --chart-1: #3dd6c6;
     --chart-2: oklch(0.554 0.046 257.417);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.208 0.042 265.755);
-    --sidebar-foreground: oklch(0.984 0.003 247.858);
-    --sidebar-primary: oklch(0.696 0.17 162.48);
-    --sidebar-primary-foreground: oklch(0.262 0.051 172.552);
-    --sidebar-accent: oklch(0.279 0.041 260.031);
-    --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+    --sidebar: #191c19;
+    --sidebar-foreground: #ecebe4;
+    --sidebar-primary: #3dd6c6;
+    --sidebar-primary-foreground: #052826;
+    --sidebar-accent: #1b3231;
+    --sidebar-accent-foreground: #d2f4f0;
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.696 0.17 162.48);
+    --sidebar-ring: #3dd6c6;
+  }
+}
+
+/*
+ * Clean and Split's other palettes, picked with data-palette. Teal is the
+ * default, set above. Only the action and highlight colors change.
+ */
+[data-palette='petrol'] {
+  --primary: #0f5c6e;
+  --accent: #e2f0f4;
+  --accent-foreground: #0a3440;
+  --ring: #0f5c6e;
+  --chart-1: #0f5c6e;
+  --sidebar-primary: #0f5c6e;
+  --sidebar-accent: #e2f0f4;
+  --sidebar-accent-foreground: #0a3440;
+  --sidebar-ring: #0f5c6e;
+}
+
+[data-palette='ink'] {
+  --primary: #1f3f7a;
+  --accent: #e6ecf7;
+  --accent-foreground: #14274d;
+  --ring: #1f3f7a;
+  --chart-1: #1f3f7a;
+  --sidebar-primary: #1f3f7a;
+  --sidebar-accent: #e6ecf7;
+  --sidebar-accent-foreground: #14274d;
+  --sidebar-ring: #1f3f7a;
+}
+
+@media screen {
+  .dark[data-palette='petrol'],
+  .dark [data-palette='petrol'] {
+    --primary: #5ccbe0;
+    --primary-foreground: #04262e;
+    --accent: #1a3038;
+    --accent-foreground: #d3f0f7;
+    --ring: #5ccbe0;
+    --chart-1: #5ccbe0;
+    --sidebar-primary: #5ccbe0;
+    --sidebar-primary-foreground: #04262e;
+    --sidebar-accent: #1a3038;
+    --sidebar-accent-foreground: #d3f0f7;
+    --sidebar-ring: #5ccbe0;
+  }
+
+  .dark[data-palette='ink'],
+  .dark [data-palette='ink'] {
+    --primary: #8fb4ff;
+    --primary-foreground: #0a1a3a;
+    --accent: #1c2740;
+    --accent-foreground: #dbe6ff;
+    --ring: #8fb4ff;
+    --chart-1: #8fb4ff;
+    --sidebar-primary: #8fb4ff;
+    --sidebar-primary-foreground: #0a1a3a;
+    --sidebar-accent: #1c2740;
+    --sidebar-accent-foreground: #dbe6ff;
+    --sidebar-ring: #8fb4ff;
   }
 }
 
 /*
  * Brutal style (Neo Brutalism): cream paper, black ink, flat bright colors,
- * thick borders and hard shadows. Set on <html> with data-style, colors
- * picked with data-palette; dark mode further down. Every text color pair
- * here is at least 4.5:1.
+ * thick borders and hard shadows. Set on <html> with data-style, one palette,
+ * Carbon: yellow actions, lilac highlights, and status colors no action or
+ * highlight shares; dark mode further down. Every text color pair here is at
+ * least 4.5:1.
  */
 [data-style='brutal'] {
   color-scheme: light;
   --radius: 0rem;
-  --background: #fffbf0;
+  --background: #f2eee4;
   --foreground: #0a0a0a;
-  --card: #ffffff;
+  --card: #fffdf7;
   --card-foreground: #0a0a0a;
-  --popover: #ffffff;
+  --popover: #fffdf7;
   --popover-foreground: #0a0a0a;
-  /* Actions: dark ink on the palette's main color. */
-  --primary: #10b981;
+  /* Actions: dark ink on Carbon yellow. */
+  --primary: #ffd400;
   --primary-foreground: #0a0a0a;
-  --secondary: #ffffff;
+  --secondary: #fffdf7;
   --secondary-foreground: #0a0a0a;
-  --muted: #f3ecd8;
-  --muted-foreground: #4d4d4d;
+  --muted: #e6e0d0;
+  --muted-foreground: #4a4740;
   /* Highlights: hover, selection and the current page. */
-  --accent: #6ee7b7;
+  --accent: #c9beff;
   --accent-foreground: #0a0a0a;
-  /* Dark enough for red text on cream and white text on red. */
-  --destructive: #c81e4a;
+  /* Dark enough for red text on paper and white text on red. */
+  --destructive: #c2261a;
   --border: #0a0a0a;
   --input: #0a0a0a;
   --ring: #0a0a0a;
-  --sidebar: #ffffff;
+  --sidebar: #fffdf7;
   --sidebar-foreground: #0a0a0a;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #0a0a0a;
@@ -167,27 +260,17 @@
   --sidebar-border: #0a0a0a;
   --sidebar-ring: #0a0a0a;
   /* Loud invoice statuses, all with dark ink. */
-  --status-overdue: #ff5c8a;
-  --status-sent: #7dd3fc;
-  --status-paid: #b8f35b;
-  --status-draft: #d9d9d9;
+  --status-overdue: #ff4d2e;
+  --status-sent: #5cc8ff;
+  --status-paid: #3ddc84;
+  --status-draft: #d6d2c6;
   /* Status colors are bright in light and dark, so their text is dark. */
   --status-foreground: #0a0a0a;
   --destructive-foreground: #ffffff;
-  --heading: var(--font-space-grotesk);
-  --figures: var(--font-jetbrains-mono);
+  --heading: var(--font-plus-jakarta-sans);
+  --figures: var(--font-geist-mono);
   /* Loud's dotted paper. */
-  --dot: #e7dcc0;
-}
-
-[data-style='brutal'][data-palette='sunshine'] {
-  --background: #fff6dc;
-  --primary: #ffd23f;
-  --muted: #f7e8bd;
-  --muted-foreground: #4a4a4a;
-  --accent: #ff7ab6;
-  --status-sent: #6ea8ff;
-  --dot: #f0d98f;
+  --dot: #ddd5c0;
 }
 
 /*
@@ -209,7 +292,7 @@
     --muted: #2a2a2a;
     --muted-foreground: #b8b2a4;
     /* Light enough for red text on the dark paper, so its text is dark. */
-    --destructive: #ff6b8b;
+    --destructive: #ff7a66;
     --destructive-foreground: #0a0a0a;
     --border: #fbf6e9;
     --input: #fbf6e9;
@@ -219,18 +302,6 @@
     --sidebar-border: #fbf6e9;
     --sidebar-ring: #fbf6e9;
     --dot: #303030;
-  }
-
-  .dark[data-style='brutal'][data-palette='sunshine'],
-  .dark [data-style='brutal'][data-palette='sunshine'] {
-    --background: #16130b;
-    --card: #221e14;
-    --popover: #221e14;
-    --secondary: #221e14;
-    --muted: #2e2919;
-    --muted-foreground: #bdb5a0;
-    --sidebar: #221e14;
-    --dot: #3b3322;
   }
 }
 
@@ -250,8 +321,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  /* Headings, and amounts, numbers and dates. Inter unless Brutal. */
+  --font-sans: var(--font-instrument-sans);
   --font-heading: var(--heading);
   --font-figures: var(--figures);
   --color-status-overdue: var(--status-overdue);
@@ -314,11 +384,26 @@
 /* A bordered box on the page, e.g. around a table. Brutal lifts it. */
 @utility panel {
   border-width: 1px;
+  background-color: var(--card);
   @variant brutal {
     border-width: 2px;
     background-color: var(--card);
     box-shadow: 4px 4px 0 0 var(--foreground);
   }
+}
+
+/*
+ * Perforated receipt tear-off edge along the bottom of an invoice sheet.
+ * Hidden in print and Brutal (where sheets keep their thick bottom frame).
+ */
+@utility receipt-tear {
+  height: 10px;
+  width: 100%;
+  background:
+    linear-gradient(-45deg, var(--background) 5px, transparent 0),
+    linear-gradient(45deg, var(--background) 5px, transparent 0);
+  background-size: 10px 10px;
+  background-repeat: repeat-x;
 }
 
 @utility container {

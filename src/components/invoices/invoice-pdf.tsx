@@ -36,19 +36,26 @@ type InvoicePdfProps = {
 // next.config.ts ships the folder with the routes that render PDFs.
 const fonts = path.join(process.cwd(), 'src/components/invoices/fonts')
 Font.register({
-  family: 'Space Grotesk',
-  src: path.join(fonts, 'SpaceGrotesk-Bold.ttf'),
+  family: 'Plus Jakarta Sans',
+  src: path.join(fonts, 'PlusJakartaSans-Bold.ttf'),
 })
 Font.register({
-  family: 'JetBrains Mono',
+  family: 'Geist Mono',
   fonts: [
-    { src: path.join(fonts, 'JetBrainsMono-Regular.ttf') },
-    { src: path.join(fonts, 'JetBrainsMono-Bold.ttf'), fontWeight: 'bold' },
+    { src: path.join(fonts, 'GeistMono-Regular.ttf') },
+    { src: path.join(fonts, 'GeistMono-Bold.ttf'), fontWeight: 'bold' },
   ],
 })
 
-// The brand's emerald and neutral greys; PDFs can't read the CSS theme.
-const colors = { accent: '#059669', muted: '#737373', border: '#e5e5e5' }
+// Ledger's teal and warm greys; PDFs can't read the CSS theme.
+const colors = { accent: '#0b6b6b', muted: '#66635b', border: '#e2dfd6' }
+
+// The Clean and Split palettes' action colors (as in globals.css, light).
+const cleanAccent: Record<Palette, string> = {
+  teal: '#0b6b6b',
+  petrol: '#0f5c6e',
+  ink: '#1f3f7a',
+}
 
 const styles = StyleSheet.create({
   page: {
@@ -95,24 +102,19 @@ const styles = StyleSheet.create({
   notes: { flexDirection: 'row', gap: 24, marginTop: 32 },
 })
 
-// The Brutal style on paper: black ink and borders, the palette's colors
-// (as in globals.css), Space Grotesk headings and JetBrains Mono figures.
+// The Brutal style on paper: black ink and borders, Carbon's colors
+// (as in globals.css), Plus Jakarta Sans headings and Geist Mono figures.
 // No shadows. Added on top of the styles above.
 const ink = '#0a0a0a'
-const brutalColors: Record<
-  Palette,
-  { action: string; highlight: string; tint: string }
-> = {
-  emerald: { action: '#10b981', highlight: '#6ee7b7', tint: '#f3ecd8' },
-  sunshine: { action: '#ffd23f', highlight: '#ff7ab6', tint: '#f7e8bd' },
-}
+// Brutal's one palette, Carbon (as in globals.css).
+const carbon = { action: '#ffd400', highlight: '#c9beff', tint: '#e6e0d0' }
 
-function brutalStyles(palette: Palette) {
-  const { action, highlight, tint } = brutalColors[palette]
+function brutalStyles() {
+  const { action, highlight, tint } = carbon
   return StyleSheet.create({
     page: { color: ink },
     title: {
-      fontFamily: 'Space Grotesk',
+      fontFamily: 'Plus Jakarta Sans',
       color: ink,
       backgroundColor: action,
       borderWidth: 2,
@@ -123,17 +125,17 @@ function brutalStyles(palette: Palette) {
       paddingBottom: 4,
     },
     number: {
-      fontFamily: 'JetBrains Mono',
+      fontFamily: 'Geist Mono',
       marginTop: 8,
       alignSelf: 'flex-end',
     },
     // Loud tilts the title on paper too; the dots stay on screens.
     loudTitle: { transform: 'rotate(-3deg)' },
-    heading: { fontFamily: 'Space Grotesk' },
-    figures: { fontFamily: 'JetBrains Mono', fontSize: 9 },
+    heading: { fontFamily: 'Plus Jakarta Sans' },
+    figures: { fontFamily: 'Geist Mono', fontSize: 9 },
     row: { borderBottomColor: ink, paddingHorizontal: 4 },
     headRow: {
-      fontFamily: 'Space Grotesk',
+      fontFamily: 'Plus Jakarta Sans',
       color: ink,
       backgroundColor: tint,
       borderTopWidth: 2,
@@ -146,14 +148,11 @@ function brutalStyles(palette: Palette) {
       paddingHorizontal: 6,
       paddingBottom: 6,
     },
-    grandTotalAmount: { fontFamily: 'JetBrains Mono', fontWeight: 'bold' },
+    grandTotalAmount: { fontFamily: 'Geist Mono', fontWeight: 'bold' },
   })
 }
 
-const brutal = {
-  emerald: brutalStyles('emerald'),
-  sunshine: brutalStyles('sunshine'),
-}
+const brutal = brutalStyles()
 
 type BrutalStyles = ReturnType<typeof brutalStyles>
 
@@ -172,8 +171,7 @@ export function InvoicePdf({
     ['Due', formatDate(invoice.dueDate)],
   ]
   if (invoice.paidOn) dates.push(['Paid', formatDate(invoice.paidOn)])
-  const b =
-    appearance.style === 'brutal' ? brutal[appearance.palette] : undefined
+  const b = appearance.style === 'brutal' ? brutal : undefined
   const loud = appearance.strength === 'loud'
   const cell = [styles.cell, b?.figures]
   const wideCell = [styles.wideCell, b?.figures]
@@ -195,7 +193,11 @@ export function InvoicePdf({
           )}
           <View>
             <Text
-              style={[styles.title, b?.title, loud ? b?.loudTitle : undefined]}
+              style={[
+                styles.title,
+                b ? b.title : { color: cleanAccent[appearance.palette] },
+                loud ? b?.loudTitle : undefined,
+              ]}
             >
               {invoice.status === 'void' ? 'VOID INVOICE' : 'INVOICE'}
             </Text>

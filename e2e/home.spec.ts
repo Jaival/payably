@@ -5,6 +5,12 @@ test('home page shows the Payably landing', async ({ page }) => {
 
   await expect(page).toHaveTitle('Payably')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Payably' }),
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Know who owes you, down to the cent.',
+    }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Create free account' }),
   ).toBeVisible()
 })

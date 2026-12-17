@@ -427,9 +427,8 @@ function MarkSent({
         <AlertDialogHeader>
           <AlertDialogTitle>Mark this invoice as sent?</AlertDialogTitle>
           <AlertDialogDescription>
-            It gets the next invoice number and can’t be edited afterwards.
-            Payably doesn’t email invoices yet, so send it to your client
-            yourself.
+            It gets the next invoice number, can’t be edited afterwards, and
+            emails your client if they have an address on file.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

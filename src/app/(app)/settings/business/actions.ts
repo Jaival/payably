@@ -6,10 +6,9 @@ import {
   detectLogoType,
   LOGO_MAX_BYTES,
 } from '@/lib/business-profile'
-import { log } from '@/lib/logger'
-import { getBusinessProfile, upsertBusinessProfile } from '@/lib/organization'
+import { upsertBusinessProfile } from '@/lib/organization'
 import { requireOrganizationId } from '@/lib/session'
-import { del, put } from '@vercel/blob'
+import { put } from '@vercel/blob'
 import { refresh } from 'next/cache'
 import * as z from 'zod'
 
@@ -57,18 +56,12 @@ export async function saveBusinessProfile(
     logoUrl = null
   }
 
-  const previous = await getBusinessProfile(organizationId)
+  // A replaced or removed logo's file is kept: invoices already sent copied
+  // its URL, and their PDFs still load it.
   await upsertBusinessProfile(organizationId, {
     ...parsed.data,
     ...(logoUrl !== undefined && { logoUrl }),
   })
-
-  // Clean up the replaced logo. A failure only leaves an orphaned file.
-  if (logoUrl !== undefined && previous?.logoUrl) {
-    await del(previous.logoUrl).catch((error) =>
-      log.warn('Could not delete old logo', { organizationId, error }),
-    )
-  }
 
   refresh()
   return { status: 'success' }

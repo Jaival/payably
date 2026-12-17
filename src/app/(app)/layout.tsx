@@ -22,13 +22,26 @@ export default async function AppLayout({
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
+      {/* First in tab order: jumps past the sidebar to the page. */}
+      <a
+        href="#main-content"
+        className="fixed top-2 left-2 z-50 -translate-y-16 border bg-background px-3 py-2 text-sm font-medium focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <AppSidebar
         organizationName={activeOrganization?.name ?? 'My business'}
         user={{ name: user.name, email: user.email, image: user.image }}
       />
       <SidebarInset className="loud:bg-dots">
         <AppHeader />
-        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">{children}</div>
+        <div
+          id="main-content"
+          tabIndex={-1}
+          className="flex flex-1 flex-col gap-6 p-4 outline-none md:p-6"
+        >
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

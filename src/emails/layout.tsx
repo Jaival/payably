@@ -23,7 +23,7 @@ type ActionEmailProps = {
   footnote: string
 }
 
-const primary = '#009966'
+const primary = '#0b6b6b'
 
 export function ActionEmail({
   preview,
