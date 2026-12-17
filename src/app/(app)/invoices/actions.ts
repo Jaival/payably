@@ -17,6 +17,8 @@ import {
   issuesByPath,
   type InvoiceInput,
 } from '@/lib/invoices/schema'
+import { getClient } from '@/lib/clients/queries'
+import { emailEnabled } from '@/lib/email/send'
 import { emailInvoice } from '@/lib/invoices/email'
 import { parsePayment, type PaymentInput } from '@/lib/invoices/payments'
 import { invoiceTotals } from '@/lib/money'
@@ -76,6 +78,40 @@ export async function sendInvoice(
   const emailedTo = sent && (await emailInvoice(sent))
   if (emailedTo) await recordInvoiceEmailed(organizationId, saved.id, emailedTo)
   return { status: 'success', id: saved.id, number, emailedTo }
+}
+
+// Emails a sent invoice to its client again: after a failed delivery, or
+// once email is set up or the client has an address. It goes to the
+// client's current address, or else the one printed on the invoice.
+export async function emailSentInvoice(
+  id: string,
+): Promise<InvoiceFormState & { emailedTo?: string }> {
+  const organizationId = await requireOrganizationId()
+  const invoice = isUuid(id) ? await getInvoice(organizationId, id) : undefined
+  if (!invoice || invoice.status === 'draft' || invoice.status === 'void') {
+    return { status: 'error', message: 'This invoice can’t be emailed.' }
+  }
+  if (!emailEnabled) {
+    return { status: 'error', message: 'Email isn’t set up on this server.' }
+  }
+  const client = await getClient(organizationId, invoice.clientId)
+  const to = client?.email ?? invoice.clientDetails?.email
+  if (!to) {
+    return {
+      status: 'error',
+      message: 'Add an email address to this client first.',
+    }
+  }
+  const emailedTo = await emailInvoice(invoice, to)
+  if (!emailedTo) {
+    return {
+      status: 'error',
+      message: 'The email couldn’t be sent. Try again.',
+    }
+  }
+  await recordInvoiceEmailed(organizationId, id, emailedTo)
+  refresh()
+  return { status: 'success', emailedTo }
 }
 
 // Copies an invoice into a new draft dated today.
