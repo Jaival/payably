@@ -12,8 +12,12 @@ const png = (source: string, size: number) =>
     .png()
     .toBuffer()
 
-// iOS masks the corners itself, so the touch icon is a full-bleed square.
-const fullBleed = svg.replace('rx="14"', 'rx="0"')
+// iOS masks the corners itself and turns transparency black, so the touch
+// icon sits on Ledger's warm paper.
+const fullBleed = svg.replace(
+  '<path ',
+  '<rect width="64" height="64" fill="#fbfaf7"/><path ',
+)
 await writeFile(new URL('apple-icon.png', appDir), await png(fullBleed, 180))
 
 // An .ico file is a small directory header followed by PNG images.

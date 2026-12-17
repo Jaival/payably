@@ -22,6 +22,10 @@ Default label vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `read
 
 Single-context: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 
+### UI and design
+
+Before building or changing UI, read `DESIGN.md`.
+
 ## Checks
 
 - Lint: `bun run lint`

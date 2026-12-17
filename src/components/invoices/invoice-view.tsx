@@ -75,63 +75,72 @@ export function InvoiceView({
   const status = displayStatus(invoice, businessToday)
 
   return (
-    <Card className="max-w-4xl">
-      {/* The actions wrap below the title where there's no room beside it. */}
-      <CardHeader className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <CardTitle className="flex items-center gap-3 text-xl">
-            <h1 className={loudSticker}>{invoice.number}</h1>
-            <InvoiceStatusBadge status={status} />
-          </CardTitle>
-          <CardDescription>{descriptions[status]}</CardDescription>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {invoice.publicToken && (
-            <CopyLinkButton url={publicInvoiceUrl(invoice.publicToken)} />
-          )}
-          <Button variant="outline" asChild>
-            {/* A plain link: the route answers with a file, not a page. */}
-            <a href={`/invoices/${invoice.id}/pdf`} download>
-              <Download />
-              Download PDF
-            </a>
-          </Button>
-          <DuplicateButton id={invoice.id} />
-          <InvoiceActions
-            id={invoice.id}
-            status={status}
-            today={businessToday}
-            currency={invoice.currency}
-            total={invoice.total}
-            amountPaid={invoice.amountPaid}
-          />
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-8">
-        <InvoiceDocument invoice={invoice} timeZone={timeZone} />
-        {payments.length > 0 && (
-          <>
-            <Separator />
-            <InvoicePayments payments={payments} currency={invoice.currency} />
-          </>
-        )}
-        {events.length > 0 && (
-          <>
-            <Separator />
-            <InvoiceActivity
-              events={events}
+    <div className="max-w-4xl">
+      <Card className="border-b-0 print:border-0 brutal:border-b-2">
+        {/* The actions wrap below the title where there's no room beside it. */}
+        <CardHeader className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <CardTitle className="flex items-center gap-3 text-xl">
+              <h1 className={loudSticker}>{invoice.number}</h1>
+              <InvoiceStatusBadge status={status} />
+            </CardTitle>
+            <CardDescription>{descriptions[status]}</CardDescription>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {invoice.publicToken && (
+              <CopyLinkButton url={publicInvoiceUrl(invoice.publicToken)} />
+            )}
+            <Button variant="outline" asChild>
+              {/* A plain link: the route answers with a file, not a page. */}
+              <a href={`/invoices/${invoice.id}/pdf`} download>
+                <Download />
+                Download PDF
+              </a>
+            </Button>
+            <DuplicateButton id={invoice.id} />
+            <InvoiceActions
+              id={invoice.id}
+              status={status}
+              today={businessToday}
               currency={invoice.currency}
-              timeZone={timeZone}
+              total={invoice.total}
+              amountPaid={invoice.amountPaid}
             />
-          </>
-        )}
-      </CardContent>
-      <CardFooter>
-        <Button variant="outline" asChild>
-          <Link href="/invoices">Back to invoices</Link>
-        </Button>
-      </CardFooter>
-    </Card>
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-8">
+          <InvoiceDocument invoice={invoice} timeZone={timeZone} />
+          {payments.length > 0 && (
+            <>
+              <Separator />
+              <InvoicePayments
+                payments={payments}
+                currency={invoice.currency}
+              />
+            </>
+          )}
+          {events.length > 0 && (
+            <>
+              <Separator />
+              <InvoiceActivity
+                events={events}
+                currency={invoice.currency}
+                timeZone={timeZone}
+              />
+            </>
+          )}
+        </CardContent>
+        <CardFooter>
+          <Button variant="outline" asChild>
+            <Link href="/invoices">Back to invoices</Link>
+          </Button>
+        </CardFooter>
+      </Card>
+      <div
+        aria-hidden
+        className="receipt-tear bg-card print:hidden brutal:hidden"
+      />
+    </div>
   )
 }
 

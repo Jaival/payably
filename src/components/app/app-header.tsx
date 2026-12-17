@@ -19,7 +19,7 @@ export function AppHeader() {
   const segments = usePathname().split('/').filter(Boolean)
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 brutal:border-b-2">
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4 brutal:border-b-2">
       <SidebarTrigger className="-ml-1" />
       <Separator
         orientation="vertical"

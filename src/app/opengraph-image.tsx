@@ -6,12 +6,12 @@ export const alt = 'Payably: create, send, and get paid for invoices'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-// Hex equivalents of the dark theme tokens (Satori has no OKLCH support).
+// Hex equivalents of Ledger Dark tokens (Satori has no OKLCH support).
 const colors = {
-  background: '#020618', // slate-950
-  foreground: '#f8fafc', // slate-50
-  muted: '#90a1b9', // slate-400
-  primary: '#00bc7d', // emerald-500
+  background: '#111311',
+  foreground: '#ecebe4',
+  muted: '#a3a69c',
+  primary: '#3dd6c6',
 }
 
 export default async function Image() {
@@ -48,8 +48,8 @@ export default async function Image() {
           maxWidth: 860,
         }}
       >
-        Create professional invoices in minutes, send them instantly, and get
-        paid faster.
+        Know who owes you, down to the cent. Draft invoices, email PDFs and live
+        links, and track every payment.
       </div>
     </div>,
     size,
