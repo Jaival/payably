@@ -51,7 +51,7 @@ export function InvoiceTotalsList({
           <div className="col-span-2 grid grid-cols-subgrid font-semibold">
             <dt>Balance due</dt>
             <dd className="text-right font-figures">
-              {money(totals.total - amountPaid)}
+              {money(Math.max(totals.total - amountPaid, 0))}
             </dd>
           </div>
         </>

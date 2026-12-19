@@ -273,7 +273,7 @@ export function InvoicePdf({
                 <View style={styles.totalRow}>
                   <Text style={[styles.bold, b?.heading]}>Balance due</Text>
                   <Text style={[styles.bold, b?.figures]}>
-                    {money(totals.total - invoice.amountPaid)}
+                    {money(Math.max(totals.total - invoice.amountPaid, 0))}
                   </Text>
                 </View>
               </>
