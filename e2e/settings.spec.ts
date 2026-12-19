@@ -1,4 +1,5 @@
 import { expect, signUp, test, testPassword } from './fixtures'
+import { seedUserImage } from './seed'
 
 test('signed-out visitors are sent from settings to sign-in', async ({
   page,
@@ -112,4 +113,17 @@ test('pick the Brutal style, saved on the account', async ({ page }) => {
   // Strength only applies to Brutal.
   await expect(page.getByRole('radio', { name: 'Loud' })).toBeDisabled()
   await expect(html).toHaveClass(/dark/)
+})
+
+test('a Google profile photo shows in the sidebar', async ({ page }) => {
+  const photo = 'https://lh3.googleusercontent.com/a/e2e-photo'
+  await page.route(photo, (route) =>
+    route.fulfill({ path: 'src/app/apple-icon.png' }),
+  )
+  await seedUserImage(await signUp(page), photo)
+  // Drop the cached session, which still has no photo.
+  await page.context().clearCookies({ name: /session_data/ })
+
+  await page.reload()
+  await expect(page.locator(`img[src="${photo}"]`)).toBeVisible()
 })
