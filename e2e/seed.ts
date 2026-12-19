@@ -1,5 +1,5 @@
 import { db } from '@/db'
-import { member, user } from '@/db/schema'
+import { invoice, member, payment, user } from '@/db/schema'
 import { createClient } from '@/lib/clients/queries'
 import { addDays, today } from '@/lib/dates'
 import {
@@ -7,7 +7,7 @@ import {
   markInvoiceSent,
   recordPayment,
 } from '@/lib/invoices/queries'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 
 // Sets up data for a test straight through the app's own queries, for tests
 // about what's shown rather than how it's entered: going through the forms
@@ -93,4 +93,24 @@ export async function seedPayment(
     reference: null,
   })
   if (!result) throw new Error('Payment was not recorded')
+}
+
+// A card payment through Stripe on an invoice that's already paid, as its
+// webhook would record it.
+export async function seedDuplicateStripePayment(
+  invoiceId: string,
+  amount: number,
+) {
+  await db.insert(payment).values({
+    invoiceId,
+    amount,
+    receivedOn: today(),
+    method: 'card',
+    source: 'stripe',
+    stripePaymentIntentId: `pi_${invoiceId}`,
+  })
+  await db
+    .update(invoice)
+    .set({ amountPaid: sql`${invoice.amountPaid} + ${amount}` })
+    .where(eq(invoice.id, invoiceId))
 }

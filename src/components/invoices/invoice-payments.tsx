@@ -49,6 +49,7 @@ export function InvoicePayments({
               </span>
               {' · '}
               {paymentMethodLabels[payment.method]}
+              {payment.source === 'stripe' && ' · Stripe'}
               {payment.reference && (
                 <span className="text-muted-foreground">
                   {' · '}
@@ -60,7 +61,10 @@ export function InvoicePayments({
               <span className="font-figures font-medium tabular-nums">
                 {formatMoney(payment.amount, currency)}
               </span>
-              <RemovePayment payment={payment} currency={currency} />
+              {/* Stripe's are refunded in Stripe instead. */}
+              {payment.source === 'manual' && (
+                <RemovePayment payment={payment} currency={currency} />
+              )}
             </span>
           </li>
         ))}
@@ -106,8 +110,8 @@ function RemovePayment({
         <AlertDialogHeader>
           <AlertDialogTitle>Remove this payment?</AlertDialogTitle>
           <AlertDialogDescription>
-            Use this for a payment recorded by mistake or one that bounced. The
-            invoice will be awaiting {amount} again.
+            Use this for a payment recorded by mistake or one that bounced. The{' '}
+            {amount} will no longer count towards the invoice.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

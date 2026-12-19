@@ -133,10 +133,12 @@ export const invoice = pgTable(
       sql`(${table.status} = 'paid') = (${table.paidOn} is not null)`,
     ),
     // Paid means nothing is left to pay, and only invoices awaiting payment
-    // can have part of it paid. Drafts and void invoices have none.
+    // can have part of it paid. Drafts and void invoices have none. A paid
+    // one can be overpaid: money paid online has already moved, so it's
+    // recorded even when it's more than was left.
     check(
       'invoice_amount_paid_matches_status',
-      sql`${table.amountPaid} >= 0 and case ${table.status} when 'paid' then ${table.amountPaid} = ${table.total} when 'sent' then ${table.amountPaid} = 0 or ${table.amountPaid} < ${table.total} else ${table.amountPaid} = 0 end`,
+      sql`${table.amountPaid} >= 0 and case ${table.status} when 'paid' then ${table.amountPaid} >= ${table.total} when 'sent' then ${table.amountPaid} = 0 or ${table.amountPaid} < ${table.total} else ${table.amountPaid} = 0 end`,
     ),
     check(
       'invoice_voided_at_when_void',

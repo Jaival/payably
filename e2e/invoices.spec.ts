@@ -1,7 +1,13 @@
 import { expect, randomAddress, signUp, test } from './fixtures'
 import type { Page } from '@playwright/test'
 import { linkFromEmail } from './outbox'
-import { businessOf, seedClient, seedInvoice } from './seed'
+import {
+  businessOf,
+  seedClient,
+  seedDuplicateStripePayment,
+  seedInvoice,
+  seedPayment,
+} from './seed'
 
 async function addClient(page: Page, name: string) {
   await page.goto('/clients/new')
@@ -255,6 +261,39 @@ test('send an invoice, record payments, then void it', async ({ page }) => {
   const row = page.getByRole('row', { name: /INV-0001/ })
   await expect(row).toContainText('Babbage & Co')
   await expect(row).toContainText('Void')
+})
+
+test('an invoice paid twice says so until the duplicate is removed', async ({
+  page,
+}) => {
+  const business = await businessOf(await signUp(page))
+  const client = await seedClient(business, 'Babbage & Co')
+  const id = await seedInvoice(business, client, 20000)
+  await seedPayment(business, id, 20000)
+  await seedDuplicateStripePayment(id, 20000)
+
+  await page.goto(`/invoices/${id}`)
+  const overpaid = page.getByText('Overpaid by $200.00.')
+  await expect(overpaid).toBeVisible()
+  await expect(page.locator('dl', { hasText: 'Balance due' })).toContainText(
+    'Balance due$0.00',
+  )
+
+  // Only the payment recorded by hand can be removed.
+  const payments = page.getByRole('region', { name: 'Payments' })
+  await expect(payments.getByRole('listitem')).toHaveCount(2)
+  await expect(payments).toContainText('Card · Stripe')
+  const remove = payments.getByRole('button', { name: /^Remove/ })
+  await expect(remove).toHaveCount(1)
+  await remove.click()
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Remove payment' })
+    .click()
+
+  await expect(overpaid).toBeHidden()
+  await expect(page.locator('[data-slot="badge"]')).toHaveText('Paid')
+  await expect(remove).toBeHidden()
 })
 
 test('search, filter and sort the invoice list', async ({ page }) => {
