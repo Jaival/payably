@@ -34,3 +34,11 @@ Before building or changing UI, read `DESIGN.md`.
 - Build: `bun run build`
 - Format: `bun run format:check`
 - `bun run test:db` and `bun run test:e2e` need a database and a browser; run them when the change touches them.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
