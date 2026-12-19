@@ -445,8 +445,9 @@ export async function recordPayment(
 }
 
 // Takes back a payment recorded by mistake, or one that bounced. A paid
-// invoice is awaiting payment again. Returns false when there is no such
-// payment.
+// invoice is awaiting payment again, unless the other payments still cover
+// it. Returns false when there is no such payment recorded by hand; Stripe's
+// are refunded in Stripe instead.
 export async function removePayment(organizationId: string, paymentId: string) {
   return db.transaction(async (tx) => {
     const [found] = await tx
@@ -454,6 +455,8 @@ export async function removePayment(organizationId: string, paymentId: string) {
         invoiceId: payment.invoiceId,
         amount: payment.amount,
         receivedOn: payment.receivedOn,
+        total: invoice.total,
+        amountPaid: invoice.amountPaid,
       })
       .from(payment)
       .innerJoin(invoice, eq(invoice.id, payment.invoiceId))
@@ -461,19 +464,21 @@ export async function removePayment(organizationId: string, paymentId: string) {
         and(
           eq(invoice.organizationId, organizationId),
           eq(payment.id, paymentId),
+          eq(payment.source, 'manual'),
         ),
       )
       .for('update')
     if (!found) return false
 
     await tx.delete(payment).where(eq(payment.id, paymentId))
+    const amountPaid = found.amountPaid - found.amount
     await tx
       .update(invoice)
-      .set({
-        amountPaid: sql`${invoice.amountPaid} - ${found.amount}`,
-        status: 'sent',
-        paidOn: null,
-      })
+      .set(
+        amountPaid >= found.total
+          ? { amountPaid, paidOn: await lastPaymentDay(tx, found.invoiceId) }
+          : { amountPaid, status: 'sent', paidOn: null },
+      )
       .where(eq(invoice.id, found.invoiceId))
     await addEvent(tx, found.invoiceId, {
       type: 'payment_removed',
@@ -491,6 +496,7 @@ export async function listPayments(organizationId: string, id: string) {
       amount: payment.amount,
       receivedOn: payment.receivedOn,
       method: payment.method,
+      source: payment.source,
       reference: payment.reference,
     })
     .from(payment)

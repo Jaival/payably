@@ -43,6 +43,9 @@ const ownedThrough: Record<string, string> = {
   payment: 'invoice',
 }
 
+// Tables that hold no business's data: Stripe's event IDs.
+const unowned = new Set(['stripe_event'])
+
 describe('schema', () => {
   // Better Auth's tables; membership decides who belongs to an organization.
   const authTables = new Set(
@@ -53,7 +56,7 @@ describe('schema', () => {
   const businessTables = Object.values(schema)
     .filter((table) => is(table, PgTable))
     .map((table) => getTableConfig(table))
-    .filter((table) => !authTables.has(table.name))
+    .filter((table) => !authTables.has(table.name) && !unowned.has(table.name))
 
   it.each(businessTables.map((table) => [table.name, table] as const))(
     '%s belongs to an organization and is deleted with it',

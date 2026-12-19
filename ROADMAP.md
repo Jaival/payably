@@ -125,10 +125,10 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
    - [x] Outstanding, overdue, paid this month, per currency
    - [x] Fix the flaky "search, filter and sort" E2E test (~36s against a 30s timeout)
 3. **Payment model for Stripe** (expand-only migration)
-   - [ ] `payment.source` (`manual` / `stripe`) and a unique Stripe payment intent ID
-   - [ ] `stripe_event` table: each webhook event is handled once
-   - [ ] Paid invoices allow `amount_paid >= total` (see the overpayment policy below)
-   - [ ] Payments from Stripe can't be removed by hand; refunds come from Stripe
+   - [x] `payment.source` (`manual` / `stripe`) and a unique Stripe payment intent ID
+   - [x] `stripe_event` table: each webhook event is handled once
+   - [x] Paid invoices allow `amount_paid >= total` (see the overpayment policy below)
+   - [x] Payments from Stripe can't be removed by hand; refunds come from Stripe
 4. **Stripe Connect onboarding** (user step first: a Stripe test account with Connect enabled)
    - [ ] Connected accounts with the full Stripe Dashboard; Stripe is responsible for losses and its fees
    - [ ] Onboarding from settings; `account.updated` keeps the account status current

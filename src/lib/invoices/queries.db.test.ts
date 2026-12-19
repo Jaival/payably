@@ -1,5 +1,11 @@
 import { db } from '@/db'
-import { client, invoice, invoiceCounter, payment } from '@/db/schema'
+import {
+  client,
+  invoice,
+  invoiceCounter,
+  payment,
+  stripeEvent,
+} from '@/db/schema'
 import type { SortDirection, SortKey } from '@/lib/invoices/list'
 import type { PaymentValues } from '@/lib/invoices/payments'
 import { isPublicToken } from '@/lib/invoices/public-token'
@@ -711,6 +717,88 @@ describe('payment and voiding', () => {
     expect(await listPayments(organizationId, id)).toHaveLength(1)
     // Already removed.
     expect(await removePayment(organizationId, first.id)).toBe(false)
+  })
+
+  // A paid invoice with an online payment on top, as the webhook would
+  // record it: the total again, two days later.
+  async function overpaidInvoice() {
+    const { organizationId, id } = await sentInvoice()
+    await payInFull(organizationId, id)
+    const [manual] = await listPayments(organizationId, id)
+    const [stripe] = await db
+      .insert(payment)
+      .values({
+        ...bankTransfer(TOTAL, '2026-10-17'),
+        method: 'card',
+        source: 'stripe',
+        stripePaymentIntentId: `pi_${id}`,
+        invoiceId: id,
+      })
+      .returning({ id: payment.id })
+    await db
+      .update(invoice)
+      .set({ amountPaid: TOTAL * 2, paidOn: '2026-10-17' })
+      .where(eq(invoice.id, id))
+    return { organizationId, id, manual, stripe }
+  }
+
+  it('stays paid when the duplicate of an online payment is removed', async () => {
+    const { organizationId, id, manual, stripe } = await overpaidInvoice()
+
+    expect(await removePayment(organizationId, manual.id)).toBe(true)
+    expect(await getInvoice(organizationId, id)).toMatchObject({
+      status: 'paid',
+      amountPaid: TOTAL,
+      paidOn: '2026-10-17',
+    })
+    expect(await listPayments(organizationId, id)).toEqual([
+      expect.objectContaining({ id: stripe.id, source: 'stripe' }),
+    ])
+  })
+
+  it('never removes an online payment by hand', async () => {
+    const { organizationId, id, stripe } = await overpaidInvoice()
+
+    expect(await removePayment(organizationId, stripe.id)).toBe(false)
+    expect(await getInvoice(organizationId, id)).toMatchObject({
+      status: 'paid',
+      amountPaid: TOTAL * 2,
+    })
+    expect(await listPayments(organizationId, id)).toHaveLength(2)
+  })
+
+  it('tells online payments apart and records each once in the database', async () => {
+    const { id } = await overpaidInvoice()
+    const add = (values: Partial<typeof payment.$inferInsert>) =>
+      db
+        .insert(payment)
+        .values({ ...bankTransfer(100), ...values, invoiceId: id })
+
+    // The same payment intent again.
+    await expect(
+      add({ source: 'stripe', stripePaymentIntentId: `pi_${id}` }),
+    ).rejects.toThrow()
+    // Only Stripe's payments have an intent, and all of them do.
+    await expect(add({ source: 'stripe' })).rejects.toThrow()
+    await expect(
+      add({ stripePaymentIntentId: `pi_other_${id}` }),
+    ).rejects.toThrow()
+  })
+
+  it('claims each Stripe event once', async () => {
+    const event = {
+      id: `evt_${crypto.randomUUID()}`,
+      type: 'checkout.session.completed',
+    }
+    const claim = () =>
+      db.insert(stripeEvent).values(event).onConflictDoNothing().returning()
+    try {
+      expect(await claim()).toHaveLength(1)
+      expect(await claim()).toHaveLength(0)
+    } finally {
+      // It belongs to no organization, so nothing else cleans it up.
+      await db.delete(stripeEvent).where(eq(stripeEvent.id, event.id))
+    }
   })
 
   it('voids a sent invoice for good, keeping its number', async () => {

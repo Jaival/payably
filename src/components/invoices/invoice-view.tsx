@@ -74,6 +74,7 @@ export function InvoiceView({
 }) {
   const businessToday = today(timeZone)
   const status = displayStatus(invoice, businessToday)
+  const overpaid = invoice.amountPaid - invoice.total
 
   return (
     <div className="max-w-4xl">
@@ -85,7 +86,11 @@ export function InvoiceView({
               <h1 className={loudSticker}>{invoice.number}</h1>
               <InvoiceStatusBadge status={status} />
             </CardTitle>
-            <CardDescription>{descriptions[status]}</CardDescription>
+            <CardDescription>
+              {overpaid > 0
+                ? `Overpaid by ${formatMoney(overpaid, invoice.currency)}. Refund the difference in Stripe or remove the duplicate payment.`
+                : descriptions[status]}
+            </CardDescription>
           </div>
           <div className="flex flex-wrap gap-2">
             {invoice.publicToken && (
