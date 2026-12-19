@@ -1,4 +1,9 @@
-import { test as base, expect, type Page } from '@playwright/test'
+import {
+  test as base,
+  expect,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test'
 import { linkFromEmail } from './outbox'
 
 export { expect, linkFromEmail }
@@ -7,12 +12,25 @@ export { expect, linkFromEmail }
 // IP (3 per 10 seconds in production builds). Locally every request shares
 // one bucket, so give each test its own address. The app reads it from
 // x-forwarded-for, the header Vercel sets in production.
+// A page that breaks the Content-Security-Policy (next.config.ts) fails its
+// test, even when nothing looks wrong, in contexts the test opens too.
 // (The fixture callback is named `provide`, not `use`, so the React hooks lint
 // rule doesn't mistake it for React's use().)
 export const test = base.extend({
-  page: async ({ page }, provide) => {
+  page: async ({ page, browser }, provide) => {
     await page.setExtraHTTPHeaders({ 'x-forwarded-for': randomAddress() })
+    const violations: string[] = []
+    const watch = (context: BrowserContext) =>
+      context.on('console', (message) => {
+        if (message.text().includes('Content Security Policy')) {
+          violations.push(message.text())
+        }
+      })
+    watch(page.context())
+    browser.on('context', watch)
     await provide(page)
+    browser.off('context', watch)
+    expect(violations).toEqual([])
   },
 })
 

@@ -149,7 +149,7 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
    - [ ] Account deletion and data export
    - [ ] Better Auth rate limiting on a shared store (in-memory limits are per instance on serverless)
    - [ ] Neon restore window checked on the current plan, and one restore done into a new branch
-   - [ ] Security headers
+   - [x] Security headers
    - [ ] Stripe live mode activated
    - [ ] README lists only features that exist
 
