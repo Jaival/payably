@@ -1,3 +1,4 @@
+import { LegalLinks } from '@/components/legal/legal-links'
 import { Logo } from '@/components/logo'
 import { Button } from '@/components/ui/button'
 import { ArrowRight } from 'lucide-react'
@@ -19,7 +20,7 @@ const workflow = [
     step: '02',
     title: 'Email PDF + live link',
     detail:
-      'Send locks the invoice, assigns the next number, emails a print-ready PDF, and logs every delivery.',
+      'Send locks the invoice, assigns the next number, emails a print-ready PDF, and logs every delivery. Email is not live yet.',
   },
   {
     step: '03',
@@ -63,6 +64,13 @@ export default function Home() {
             <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
               Write an invoice in 60 seconds, email a crisp PDF and public link,
               and keep a ruled ledger of every payment received or overdue.
+            </p>
+            <p className="max-w-lg text-sm text-muted-foreground">
+              <strong className="font-medium text-foreground">
+                Work in progress:
+              </strong>{' '}
+              sending by email is not live yet. For now, share invoices by link
+              or PDF.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Button size="lg" asChild>
@@ -167,6 +175,10 @@ export default function Home() {
           ))}
         </section>
       </main>
+
+      <footer className="border-t">
+        <LegalLinks className="mx-auto max-w-5xl px-6 py-6" />
+      </footer>
     </div>
   )
 }

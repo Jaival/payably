@@ -1,3 +1,4 @@
+import { LegalLinks } from '@/components/legal/legal-links'
 import { Logo } from '@/components/logo'
 import Link from 'next/link'
 
@@ -15,6 +16,7 @@ export default function AuthLayout({
         </span>
       </Link>
       <div className="w-full max-w-sm">{children}</div>
+      <LegalLinks />
     </main>
   )
 }

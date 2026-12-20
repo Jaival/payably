@@ -2,6 +2,7 @@ import { loudSticker } from '@/components/app/page-title'
 import { InvoiceStatusBadge } from '@/components/invoices/invoice-status'
 import { InvoiceDocument } from '@/components/invoices/invoice-view'
 import { PrintButton } from '@/components/invoices/print-button'
+import { LegalLinks } from '@/components/legal/legal-links'
 import { Logo } from '@/components/logo'
 import { Button } from '@/components/ui/button'
 import {
@@ -94,6 +95,7 @@ export default async function PublicInvoicePage({ params }: Props) {
           <Logo className="size-4" />
           Sent with Payably
         </p>
+        <LegalLinks className="justify-center print:hidden" />
       </main>
     </div>
   )

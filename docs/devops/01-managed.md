@@ -66,8 +66,20 @@ GitHub ── PR ──▶ GitHub Actions (lint, typecheck, test, build, E2E)
    functions to `fra1` (Frankfurt) so they run next to the database; keep the two regions together
    or every query pays a cross-region round trip.
 
-3. Environment variables: none are required yet. `NEXT_PUBLIC_APP_URL` falls back to the deployment
-   URL (preview) or the production domain (production), so set it only once a custom domain exists.
+3. Environment variables: production needs `OPERATOR_ADDRESS` (see below). `NEXT_PUBLIC_APP_URL`
+   falls back to the deployment URL (preview) or the production domain (production), so set it only
+   once a custom domain exists.
+
+### Operator address (legal pages)
+
+The Impressum, privacy policy and terms print the operator's postal address from `OPERATOR_ADDRESS`
+(street, number, postcode, city). It is not in the code because the repo is public. Production
+builds fail without it. Vercel gives a changed value only to new deployments, so redeploy after a
+change:
+
+```bash
+vercel env add OPERATOR_ADDRESS production
+```
 
 ### Neon ↔ Vercel integration
 
@@ -76,7 +88,7 @@ stages move the app off Vercel and the database has to outlive it. (The Vercel-m
 bills through Vercel instead; the two cannot coexist on one project.)
 
 1. In Vercel: **Integrations → Browse Marketplace → Neon → Link existing Neon account**, and select
-   the `invoicely` Neon project and the `invoicely` Vercel project.
+   the `invoicely` Neon project and the `payably` Vercel project.
 2. Point **Production** at the Neon `production` branch.
 3. Turn **off** branching for preview deployments, so the integration stops creating a
    `preview/<git-branch>` database per preview.

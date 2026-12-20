@@ -223,6 +223,20 @@ export function AuthForm({
             {text.submit}
           </Button>
         </form>
+        {/* Google creates an account from the sign-in page too. */}
+        {(mode === 'sign-up' || googleEnabled) && (
+          <p className="text-sm text-muted-foreground">
+            By creating an account, with email or Google, you accept the{' '}
+            <Link href="/terms" className="underline underline-offset-4">
+              terms
+            </Link>
+            . The{' '}
+            <Link href="/privacy" className="underline underline-offset-4">
+              privacy policy
+            </Link>{' '}
+            says how your data is used.
+          </p>
+        )}
       </CardContent>
       <CardFooter className="justify-center gap-1 text-sm text-muted-foreground">
         {text.switchPrompt}
