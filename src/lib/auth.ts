@@ -4,6 +4,7 @@ import { env as clientEnv } from '@/env/client'
 import { env } from '@/env/server'
 import { ResetPasswordEmail } from '@/emails/reset-password'
 import { VerifyEmail } from '@/emails/verify-email'
+import { deleteOwnBusinesses } from '@/lib/account'
 import {
   defaultAppearance,
   palettes,
@@ -39,8 +40,16 @@ export const auth = betterAuth({
   advanced: { database: { generateId: 'uuid' } },
   // Counted in the database: in memory, each serverless instance would keep
   // its own count. Only on in production builds (Better Auth's default).
-  rateLimit: { storage: 'database' },
+  rateLimit: {
+    storage: 'database',
+    // Takes a password, so as strict as Better Auth is on sign-in.
+    customRules: { '/delete-user': { window: 10, max: 3 } },
+  },
   user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: ({ id }) => deleteOwnBusinesses(id),
+    },
     // Read with userAppearance(), saved by the appearance settings action.
     additionalFields: {
       uiStyle: {

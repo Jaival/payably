@@ -1,13 +1,17 @@
+import { DeleteAccount } from '@/components/settings/delete-account'
 import { PasswordForm } from '@/components/settings/password-form'
 import { ProfileForm } from '@/components/settings/profile-form'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import { auth } from '@/lib/auth'
 import { requireSession } from '@/lib/session'
+import { Download } from 'lucide-react'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 
@@ -38,6 +42,24 @@ export default async function ProfileSettingsPage() {
           </CardHeader>
         </Card>
       )}
+      <Card>
+        <CardHeader>
+          <CardTitle>Your data</CardTitle>
+          <CardDescription>
+            Your profile, business, clients, invoices and payments in one JSON
+            file. Invoice PDFs are on each invoice’s page.
+          </CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <Button variant="outline" asChild>
+            <a href="/settings/profile/export" download>
+              <Download />
+              Download your data
+            </a>
+          </Button>
+        </CardFooter>
+      </Card>
+      <DeleteAccount email={user.email} hasPassword={hasPassword} />
     </>
   )
 }

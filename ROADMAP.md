@@ -146,7 +146,7 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
    - [ ] One manual run with a test card on a stable staging URL (Vercel protection bypass for Stripe)
 7. **Launch checklist**
    - [ ] Privacy policy and terms
-   - [ ] Account deletion and data export
+   - [x] Account deletion and data export
    - [x] Better Auth rate limiting on a shared store (in-memory limits are per instance on serverless)
    - [ ] Neon restore window checked on the current plan, and one restore done into a new branch
    - [x] Security headers

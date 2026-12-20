@@ -7,6 +7,7 @@ import { expect, it } from 'vitest'
 // function in them except Better Auth's is probed by
 // tenant-isolation.db.test.ts. Adding a module here means adding it there.
 const dataAccess = [
+  'src/lib/account.ts',
   'src/lib/auth.ts',
   'src/lib/clients/queries.ts',
   'src/lib/invoices/queries.ts',
