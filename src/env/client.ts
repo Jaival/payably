@@ -16,8 +16,8 @@ function vercelAppUrl() {
 export const env = createEnv({
   client: {
     NEXT_PUBLIC_APP_URL: z.url().default('http://localhost:3000'),
-    // Sentry, for errors, traces and replays. Public by design. Without it,
-    // Sentry is turned off.
+    // Sentry, for errors and traces. Public by design. Without it, Sentry is
+    // turned off.
     NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
   },
   shared: {
