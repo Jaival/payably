@@ -121,6 +121,7 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
    - [ ] Buy the domain and point it at Vercel
    - [ ] Verify the domain in Resend; set `RESEND_API_KEY` and `EMAIL_FROM` on Vercel (production + preview)
    - [ ] Check sign-up verification, password reset and the invoice email end to end in production
+   - [ ] Update the privacy policy and terms in the same step: they say Payably sends no email yet
 2. **Dashboard** (no blockers, build it while the Stripe account is set up)
    - [x] Outstanding, overdue, paid this month, per currency
    - [x] Fix the flaky "search, filter and sort" E2E test (~36s against a 30s timeout)
@@ -140,12 +141,13 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
          `checkout.session.async_payment_succeeded` / `_failed`, `charge.refunded`, `charge.dispute.*`
    - [ ] Only the webhook writes payments; the success page only reads
    - [ ] Sentry alert when webhook handling fails
+   - [ ] Update the privacy policy and terms: they say Payably takes no online payments
 6. **Payment tests**
    - [ ] Webhook handler tests with signed fixture events in the DB suite
    - [ ] A script that runs the Stripe CLI listener against the local app
    - [ ] One manual run with a test card on a stable staging URL (Vercel protection bypass for Stripe)
 7. **Launch checklist**
-   - [ ] Privacy policy and terms
+   - [x] Privacy policy and terms
    - [x] Account deletion and data export
    - [x] Better Auth rate limiting on a shared store (in-memory limits are per instance on serverless)
    - [ ] Neon restore window checked on the current plan, and one restore done into a new branch

@@ -31,6 +31,13 @@ export const env = createEnv({
     // Sentry, build time only: uploads source maps. Without it, production
     // stack traces stay minified.
     SENTRY_AUTH_TOKEN: z.string().optional(),
+    // Street, number, postcode and city of who runs Payably, for the legal
+    // pages. Not in the code because the repo is public. Production builds
+    // fail without it.
+    OPERATOR_ADDRESS:
+      process.env.VERCEL_ENV === 'production'
+        ? z.string()
+        : z.string().default('[Address not set]'),
   },
   shared: {
     NODE_ENV: z
