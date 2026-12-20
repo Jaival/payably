@@ -17,10 +17,8 @@ const contentSecurityPolicy = [
   // Business logos, their preview before upload (blob:), and the profile
   // photos of users who sign in with Google.
   "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.googleusercontent.com",
-  // Sentry's errors, traces and replays.
+  // Sentry's errors and traces.
   `connect-src 'self'${env.NEXT_PUBLIC_SENTRY_DSN ? ` ${new URL(env.NEXT_PUBLIC_SENTRY_DSN).origin}` : ''}`,
-  // Sentry compresses replays in a worker.
-  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

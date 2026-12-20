@@ -141,7 +141,8 @@ writes each email to a JSON file that the tests read.
 ### Sentry
 
 1. In [Sentry](https://jaival.sentry.io) (EU region), the `invoicely` project (platform Next.js)
-   receives errors, traces and session replays from the browser and the Node.js server.
+   receives errors and traces from the browser and the Node.js server. What must not reach it is
+   listed in `src/lib/sentry-privacy.ts`.
 2. Copy its DSN (**Project Settings → Client Keys**) into `NEXT_PUBLIC_SENTRY_DSN`, in Vercel
    **Production** and **Preview** and in `.env.local`. The DSN is public by design. Without it,
    Sentry is off, which keeps CI and E2E runs out of the project.

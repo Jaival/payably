@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 
 import { sentryEnvironment } from '@/lib/sentry-environment'
+import { scrub } from '@/lib/sentry-privacy'
 
 type Level = 'debug' | 'info' | 'warn' | 'error'
 type Attributes = Record<string, unknown>
@@ -14,7 +15,9 @@ function write(level: Level, message: string, attributes: Attributes = {}) {
   if (level === 'debug' && !local) return
 
   const { error, ...rest } = attributes
-  const fields = error === undefined ? rest : { ...rest, ...errorFields(error) }
+  const fields = scrub(
+    error === undefined ? rest : { ...rest, ...errorFields(error) },
+  )
 
   Sentry.logger[level](message, fields)
   // A caught error never reaches onRequestError, so raise it as an issue.
