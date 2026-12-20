@@ -1,5 +1,5 @@
 import { db } from '@/db'
-import { invoice, member, payment, user } from '@/db/schema'
+import { account, invoice, member, payment, user } from '@/db/schema'
 import { createClient } from '@/lib/clients/queries'
 import { addDays, today } from '@/lib/dates'
 import {
@@ -23,6 +23,15 @@ export async function businessOf(email: string) {
     .where(eq(user.email, email))
   if (!found) throw new Error(`No business for ${email}`)
   return found.organizationId
+}
+
+// The secret in a sent invoice's public link.
+export async function publicTokenOf(invoiceId: string) {
+  const [found] = await db
+    .select({ publicToken: invoice.publicToken })
+    .from(invoice)
+    .where(eq(invoice.id, invoiceId))
+  return found.publicToken
 }
 
 export async function seedClient(organizationId: string, name: string) {
@@ -98,6 +107,19 @@ export async function seedPayment(
 // Gives a user a profile photo, as signing in with Google does.
 export async function seedUserImage(email: string, image: string) {
   await db.update(user).set({ image }).where(eq(user.email, email))
+}
+
+// Turns a user who signed up with a password into one who only signs in
+// with Google.
+export async function seedGoogleOnly(email: string) {
+  const owner = db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, email))
+  await db
+    .update(account)
+    .set({ providerId: 'google', password: null })
+    .where(eq(account.userId, owner))
 }
 
 // A card payment through Stripe on an invoice that's already paid, as its

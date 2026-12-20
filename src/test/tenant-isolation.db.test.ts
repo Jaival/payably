@@ -5,13 +5,20 @@ import type { ClientValues } from '@/lib/clients/schema'
 import type { BusinessProfileValues } from '@/lib/business-profile'
 import type { PaymentValues } from '@/lib/invoices/payments'
 import { today } from '@/lib/dates'
+import * as accounts from '@/lib/account'
 import * as clients from '@/lib/clients/queries'
 import * as invoices from '@/lib/invoices/queries'
 import * as organizations from '@/lib/organization'
 import { createOrganization, createUser } from '@/test/organizations'
 import { asc, eq, inArray, is } from 'drizzle-orm'
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+
+// Never the real file store, whatever .env.local holds.
+vi.mock('@vercel/blob', () => ({
+  list: async () => ({ blobs: [], hasMore: false }),
+  del: vi.fn(),
+}))
 
 // One business must never see or change another's data. Every function in
 // the modules that touch the database (see data-access.test.ts) has a probe
@@ -312,6 +319,30 @@ const invoiceProbes: Record<keyof typeof invoices, Probe> = {
   },
 }
 
+const accountProbes: Record<keyof typeof accounts, Probe> = {
+  async exportAccount() {
+    const userId = await createUser('Their exporter')
+    const exported = await accounts.exportAccount(userId, theirs.organizationId)
+    expect(exported.business?.organizationId).toBe(theirs.organizationId)
+    for (const row of [...exported.clients, ...exported.invoices]) {
+      expect(row.organizationId).toBe(theirs.organizationId)
+    }
+    expect(exported.invoices.map((row) => row.id)).toContain(theirs.sentId)
+  },
+  async deleteOwnBusinesses() {
+    const userId = await createUser('Their leaver')
+    const organizationId =
+      await organizations.ensurePersonalOrganization(userId)
+    await accounts.deleteOwnBusinesses(userId)
+    expect(
+      await organizations.getActiveOrganization(organizationId),
+    ).toBeUndefined()
+    expect(
+      await organizations.getActiveOrganization(theirs.organizationId),
+    ).toBeDefined()
+  },
+}
+
 const organizationProbes: Record<keyof typeof organizations, Probe> = {
   async ensurePersonalOrganization() {
     // Even with the same name as an existing business, a new user gets a
@@ -382,6 +413,7 @@ const organizationProbes: Record<keyof typeof organizations, Probe> = {
 }
 
 describe.each([
+  ['@/lib/account', accounts, accountProbes],
   ['@/lib/clients/queries', clients, clientProbes],
   ['@/lib/invoices/queries', invoices, invoiceProbes],
   ['@/lib/organization', organizations, organizationProbes],
