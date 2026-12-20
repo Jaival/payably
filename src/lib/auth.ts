@@ -89,7 +89,7 @@ export const auth = betterAuth({
   // `-jaival-projects` scope suffix keeps other Vercel accounts' apps out.
   // Production must trust previews for the OAuth proxy round trip.
   trustedOrigins: env.VERCEL
-    ? [productionURL, 'https://invoicely-*-jaival-projects.vercel.app'].filter(
+    ? [productionURL, 'https://payably-*-jaival-projects.vercel.app'].filter(
         (origin) => origin !== undefined,
       )
     : [],
