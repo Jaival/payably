@@ -147,7 +147,7 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
 7. **Launch checklist**
    - [ ] Privacy policy and terms
    - [ ] Account deletion and data export
-   - [ ] Better Auth rate limiting on a shared store (in-memory limits are per instance on serverless)
+   - [x] Better Auth rate limiting on a shared store (in-memory limits are per instance on serverless)
    - [ ] Neon restore window checked on the current plan, and one restore done into a new branch
    - [x] Security headers
    - [ ] Stripe live mode activated

@@ -37,6 +37,9 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   advanced: { database: { generateId: 'uuid' } },
+  // Counted in the database: in memory, each serverless instance would keep
+  // its own count. Only on in production builds (Better Auth's default).
+  rateLimit: { storage: 'database' },
   user: {
     // Read with userAppearance(), saved by the appearance settings action.
     additionalFields: {
