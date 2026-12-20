@@ -95,6 +95,11 @@ export async function seedPayment(
   if (!result) throw new Error('Payment was not recorded')
 }
 
+// Gives a user a profile photo, as signing in with Google does.
+export async function seedUserImage(email: string, image: string) {
+  await db.update(user).set({ image }).where(eq(user.email, email))
+}
+
 // A card payment through Stripe on an invoice that's already paid, as its
 // webhook would record it.
 export async function seedDuplicateStripePayment(
