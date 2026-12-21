@@ -51,6 +51,37 @@ GitHub ── PR ──▶ GitHub Actions (lint, typecheck, test, build, E2E)
 3. Copy the `dev` connection strings (**Connect**, pooled and direct) into `.env.local` as
    `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
 
+#### Restore
+
+Neon has no separate backups: it keeps the change history of every branch for the project's
+history window, and restores by creating a new branch from any moment inside it. Production is
+never touched.
+
+| Plan   | History window |
+| ------ | -------------- |
+| Free   | up to 6 hours  |
+| Launch | up to 7 days   |
+| Scale  | up to 30 days  |
+
+The project is on **Free**, with the full 6 hours (`history_retention_seconds: 21600`). That only
+covers a mistake noticed the same day. Before real customers depend on Payably, move to Launch
+and set the window to 7 days, or add nightly `pg_dump` backups to storage outside Neon.
+
+To restore, with the Neon CLI (`bunx neonctl auth` once):
+
+```bash
+# --parent takes only a time (RFC 3339) and branches from the default branch, production.
+bunx neonctl branches create --name restore-YYYY-MM-DD --parent 2026-12-21T22:46:58Z
+bunx neonctl connection-string restore-YYYY-MM-DD
+```
+
+Check the data on the new branch. Then either copy the missing rows back, or point Vercel's
+production `DATABASE_URL` and `DATABASE_URL_UNPOOLED` at the restored branch and redeploy. Delete
+the restore branch when you are done.
+
+**Tested 2026-12-22:** production restored to one hour earlier in 2 seconds. Row counts of all 17
+tables, including the 15 applied migrations, matched production. The restore branch was deleted.
+
 ### Vercel
 
 1. Install the [Vercel GitHub app](https://github.com/apps/vercel) on the `payably` repo.
