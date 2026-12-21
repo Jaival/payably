@@ -153,7 +153,7 @@ Until v1.0, new style and polish ideas go to the backlog. Build the steps in thi
    - [ ] Neon restore window checked on the current plan, and one restore done into a new branch
    - [x] Security headers
    - [ ] Stripe live mode activated
-   - [ ] README lists only features that exist
+   - [x] README lists only features that exist
 
 **MVP v1.0 is done when** a freelancer can sign up, invoice a client, and get paid online.
 

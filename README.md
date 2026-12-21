@@ -1,27 +1,24 @@
 # Payably
 
+Invoicing for freelancers: create invoices, send them to clients, and see who owes you money.
+
 > NOTE: This is a project for my learning. I will be adding the features while learning so they can be implemented in a dumb way.
 
-- Save time and get paid faster with the easiest-to-use SaaS invoicing application on the market.
-- Create professional invoices in minutes with our customizable templates and drag-and-drop interface. No accounting or design experience required.
-- Send invoices instantly via email, text, or print. Track payments and set up reminders to ensure you never miss a beat.
+## Features
 
-### Features:
+- **Invoices**: line items with tax and discounts, a currency per invoice, automatic numbering, drafts, duplicating and voiding
+- **Sending**: email with the PDF attached, or a private link your client can open, print and download without an account
+- **Payments**: record full or partial payments by hand, with the balance and an activity log on each invoice
+- **Invoice list**: overdue first, with search, filters and sorting
+- **Dashboard**: outstanding, overdue and paid this month, per currency
+- **Clients**: contact details, tax ID and private notes
+- **Business profile**: logo, address, tax ID, default currency, invoice prefix and time zone
+- **Appearance**: light and dark mode and three styles; public invoices and PDFs can match yours
+- **Account**: sign in with email or Google, download your data, delete your account
 
-- Easy-to-use interface
-- Customizable invoice templates
-- Drag-and-drop functionality
-- Instant invoicing via email, text, or print
-- Payment tracking and reminders
+Not built yet: online payments, payment reminders, recurring invoices and teams.
 
-### Benefits:
-
-- Save time and get paid faster
-- Create professional invoices in minutes
-- No accounting or design experience required
-- Track your finances and improve cash flow
-
-### Roadmap
+## Roadmap
 
 See [ROADMAP.md](ROADMAP.md) for the phased plan and [docs/devops/](docs/devops/) for the DevOps guides.
 
@@ -73,6 +70,7 @@ Stop with `docker compose down`; add `-v` to delete the database volume.
 | `bun run typecheck`     | TypeScript type check                    |
 | `bun run format`        | Format with Prettier                     |
 | `bun run test`          | Unit tests (Vitest)                      |
+| `bun run test:db`       | Database tests, on a migrated Postgres   |
 | `bun run test:e2e`      | End-to-end tests (Playwright)            |
 | `bun run commit`        | Conventional commit via Commitizen       |
 | `bun run db:generate`   | Generate a migration from schema changes |
@@ -85,4 +83,4 @@ Run `bunx playwright install chromium` once before the first E2E run.
 
 ## Contributing
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and are checked by commitlint. CI runs formatting, lint, typecheck, unit tests, build, and E2E on every pull request.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and are checked by commitlint. CI runs formatting, lint, typecheck, unit and database tests, build, and E2E on every pull request.
