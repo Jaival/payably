@@ -9,7 +9,7 @@ export const outboxDir = path.join(__dirname, '..', '.email-outbox')
 
 type OutboxEmail = { to: string; subject: string; html: string; text: string }
 
-async function emailsTo(to: string) {
+export async function emailsTo(to: string) {
   const files = await readdir(outboxDir).catch(() => [])
   const emails = await Promise.all(
     files

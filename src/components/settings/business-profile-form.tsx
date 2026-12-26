@@ -6,6 +6,7 @@ import {
   type BusinessProfileState,
 } from '@/app/(app)/settings/business/actions'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Card,
   CardContent,
@@ -31,6 +32,8 @@ import {
   type BusinessProfileInput,
 } from '@/lib/business-profile'
 import { timeZoneLabel } from '@/lib/dates'
+import { fromDueDate } from '@/lib/invoices/activity'
+import { allowedReminderDays } from '@/lib/invoices/reminders'
 import { countries, currencies, type Option } from '@/lib/locale-data'
 import { ImageIcon, Loader2 } from 'lucide-react'
 import Image from 'next/image'
@@ -41,6 +44,7 @@ type BusinessProfileFormProps = {
   profile: BusinessProfileInput
   logoUrl: string | null
   logoUploadEnabled: boolean
+  emailEnabled: boolean
   timeZones: Option[]
 }
 
@@ -63,6 +67,7 @@ export function BusinessProfileForm({
   profile,
   logoUrl,
   logoUploadEnabled,
+  emailEnabled,
   timeZones,
 }: BusinessProfileFormProps) {
   const browserTimeZone = useBrowserTimeZone()
@@ -322,6 +327,15 @@ export function BusinessProfileForm({
                 </div>
               </FieldGroup>
             </FieldSet>
+            {emailEnabled && (
+              <>
+                <FieldSeparator />
+                <ReminderDays
+                  selected={profile.reminderDays}
+                  error={errorFor('reminderDays')}
+                />
+              </>
+            )}
           </FieldGroup>
         </CardContent>
         <CardFooter className="gap-3">
@@ -339,3 +353,41 @@ export function BusinessProfileForm({
     </Card>
   )
 }
+
+// The days clients are reminded of an unpaid invoice. None picked is off.
+function ReminderDays({
+  selected = [],
+  error,
+}: {
+  selected: BusinessProfileInput['reminderDays']
+  error?: string
+}) {
+  return (
+    <FieldSet aria-describedby="reminder-days-description">
+      <FieldLegend>Payment reminders</FieldLegend>
+      <FieldDescription id="reminder-days-description">
+        Emails your clients about unpaid invoices on the days you pick. Pick
+        none to send no reminders. A good start is 3 days before, on the due
+        date and 7 days after.
+      </FieldDescription>
+      <FieldGroup data-slot="checkbox-group">
+        {allowedReminderDays.map((days) => (
+          <Field key={days} orientation="horizontal">
+            <Checkbox
+              id={`reminder-${days}`}
+              name="reminderDays"
+              value={days}
+              defaultChecked={selected.includes(days)}
+            />
+            <FieldLabel htmlFor={`reminder-${days}`} className="font-normal">
+              {capitalize(fromDueDate(days))}
+            </FieldLabel>
+          </Field>
+        ))}
+      </FieldGroup>
+      <FieldError>{error}</FieldError>
+    </FieldSet>
+  )
+}
+
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)

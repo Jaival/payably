@@ -65,6 +65,16 @@ describe('businessProfileSchema', () => {
     ])
   })
 
+  it('reads the reminder days, and only the ones on offer', () => {
+    const days = (reminderDays?: string[]) =>
+      businessProfileSchema.safeParse({ ...valid, reminderDays })
+    expect(days(['-3', '0', '7']).data?.reminderDays).toEqual([-3, 0, 7])
+    expect(days([]).data?.reminderDays).toEqual([])
+    expect(days(undefined).data?.reminderDays).toBeUndefined()
+    expect(days(['1']).success).toBe(false)
+    expect(days(['soon']).success).toBe(false)
+  })
+
   it('requires a business name', () => {
     expect(
       businessProfileSchema.safeParse({ ...valid, name: '  ' }).success,

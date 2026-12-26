@@ -330,6 +330,15 @@ const invoiceProbes: Record<keyof typeof invoices, Probe> = {
       ),
     ).toBe(false)
   },
+  async setRemindersPaused() {
+    expect(
+      await invoices.setRemindersPaused(
+        theirs.organizationId,
+        mine.sentId,
+        true,
+      ),
+    ).toBe(false)
+  },
   async listInvoiceEvents() {
     expect(
       await invoices.listInvoiceEvents(theirs.organizationId, mine.paidId),

@@ -6,6 +6,7 @@ import {
   detectLogoType,
   LOGO_MAX_BYTES,
 } from '@/lib/business-profile'
+import { emailEnabled } from '@/lib/email/send'
 import { upsertBusinessProfile } from '@/lib/organization'
 import { requireOrganizationId } from '@/lib/session'
 import { put } from '@vercel/blob'
@@ -26,11 +27,13 @@ export async function saveBusinessProfile(
 ): Promise<BusinessProfileState> {
   const organizationId = await requireOrganizationId()
 
-  const parsed = businessProfileSchema.safeParse(
-    Object.fromEntries(
+  const parsed = businessProfileSchema.safeParse({
+    ...Object.fromEntries(
       fields.map((field) => [field, String(formData.get(field) ?? '')]),
     ),
-  )
+    // The form only offers these while email is on.
+    reminderDays: emailEnabled ? formData.getAll('reminderDays') : undefined,
+  })
   if (!parsed.success) {
     return {
       status: 'error',

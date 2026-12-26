@@ -19,6 +19,8 @@ const publicEntries = [
   'src/app/(legal)/privacy/page.tsx',
   'src/app/(legal)/terms/page.tsx',
   'src/app/api/auth/[...all]/route.ts',
+  // Protected by CRON_SECRET.
+  'src/app/api/cron/reminders/route.ts',
   'src/app/i/[token]/page.tsx',
   'src/app/i/[token]/pdf/route.ts',
   'src/app/page.tsx',

@@ -1,6 +1,7 @@
 import { InvoiceForm } from '@/components/invoices/invoice-form'
 import { InvoiceView } from '@/components/invoices/invoice-view'
 import { listClients } from '@/lib/clients/queries'
+import { emailEnabled } from '@/lib/email/send'
 import {
   getInvoice,
   listInvoiceEvents,
@@ -43,6 +44,7 @@ export default async function InvoicePage({
         events={events}
         payments={payments}
         timeZone={profile?.timeZone ?? 'UTC'}
+        remindersOn={emailEnabled && !!profile?.reminderDays.length}
       />
     )
   }

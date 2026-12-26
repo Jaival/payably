@@ -1,5 +1,6 @@
 import { BusinessProfileForm } from '@/components/settings/business-profile-form'
 import { env } from '@/env/server'
+import { emailEnabled } from '@/lib/email/send'
 import { timeZoneOptions } from '@/lib/locale-data'
 import { getActiveOrganization, getBusinessProfile } from '@/lib/organization'
 import { requireOrganizationId } from '@/lib/session'
@@ -32,10 +33,12 @@ export default async function BusinessSettingsPage() {
         // Blank until chosen; the form suggests the browser's.
         timeZone: profile?.timeZone ?? '',
         publicStyle: profile?.publicStyle ?? 'clean',
+        reminderDays: profile?.reminderDays ?? [],
       }}
       timeZones={timeZoneOptions()}
       logoUrl={profile?.logoUrl ?? null}
       logoUploadEnabled={!!env.BLOB_READ_WRITE_TOKEN}
+      emailEnabled={emailEnabled}
     />
   )
 }

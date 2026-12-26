@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 import { existsSync } from 'node:fs'
+import { cronSecret } from './e2e/cron'
 import { outboxDir } from './e2e/outbox'
 
 // Tests seed data through the app's queries (e2e/seed.ts), so they need the
@@ -30,7 +31,7 @@ export default defineConfig({
     reuseExistingServer: !isCI,
     timeout: 120_000,
     // Capture emails as files so tests can follow verification and reset
-    // links. A dev server you started yourself needs this set too.
-    env: { EMAIL_OUTBOX_DIR: outboxDir },
+    // links. A dev server you started yourself needs both of these set too.
+    env: { EMAIL_OUTBOX_DIR: outboxDir, CRON_SECRET: cronSecret },
   },
 })

@@ -4,6 +4,7 @@ import {
   DuplicateButton,
   EmailInvoiceButton,
   InvoiceActions,
+  RemindersButton,
 } from '@/components/invoices/invoice-actions'
 import { InvoiceActivity } from '@/components/invoices/invoice-activity'
 import { InvoicePayments } from '@/components/invoices/invoice-payments'
@@ -36,7 +37,11 @@ import type {
 } from '@/lib/invoices/queries'
 import { publicInvoiceUrl } from '@/lib/invoices/links'
 import { partyLines } from '@/lib/invoices/party'
-import { displayStatus, type DisplayStatus } from '@/lib/invoices/status'
+import {
+  displayStatus,
+  isOwed,
+  type DisplayStatus,
+} from '@/lib/invoices/status'
 import {
   formatMoney,
   formatQuantity,
@@ -68,9 +73,12 @@ export function InvoiceView({
   events,
   payments,
   timeZone,
+  remindersOn,
 }: InvoiceViewProps & {
   events: Awaited<ReturnType<typeof listInvoiceEvents>>
   payments: Awaited<ReturnType<typeof listPayments>>
+  // Whether the business reminds its clients of unpaid invoices.
+  remindersOn: boolean
 }) {
   const businessToday = today(timeZone)
   const status = displayStatus(invoice, businessToday)
@@ -104,6 +112,12 @@ export function InvoiceView({
               </a>
             </Button>
             {status !== 'void' && <EmailInvoiceButton id={invoice.id} />}
+            {remindersOn && isOwed(status) && (
+              <RemindersButton
+                id={invoice.id}
+                paused={invoice.remindersPaused}
+              />
+            )}
             <DuplicateButton id={invoice.id} />
             <InvoiceActions
               id={invoice.id}

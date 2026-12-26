@@ -89,6 +89,15 @@ export async function seedInvoice(
   return id
 }
 
+// Moves the day an invoice was sent into the past, for tests about what
+// happens some time after.
+export async function seedSentAt(invoiceId: string, day: string) {
+  await db
+    .update(invoice)
+    .set({ sentAt: new Date(`${day}T12:00:00Z`) })
+    .where(eq(invoice.id, invoiceId))
+}
+
 // A bank transfer received today in UTC.
 export async function seedPayment(
   organizationId: string,

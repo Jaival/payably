@@ -1,5 +1,6 @@
 import { publicStyles } from '@/lib/appearance'
 import { isTimeZone } from '@/lib/dates'
+import { allowedReminderDays } from '@/lib/invoices/reminders'
 import { currencyCodes } from '@/lib/locale-data'
 import { address, optionalEmail, optionalText } from '@/lib/validation'
 import * as z from 'zod'
@@ -29,6 +30,14 @@ export const businessProfileSchema = z.object({
     .regex(/^[A-Z0-9-]{1,10}$/, 'Use 1–10 letters, numbers or hyphens'),
   timeZone: z.string().refine(isTimeZone, 'Pick a time zone'),
   publicStyle: z.enum(publicStyles, 'Pick a style'),
+  // Left out while email is off, which keeps the saved days.
+  reminderDays: z
+    .array(
+      z.coerce
+        .number<string | number>()
+        .pipe(z.literal(allowedReminderDays, 'Pick from the listed days')),
+    )
+    .optional(),
 })
 
 export type BusinessProfileInput = z.input<typeof businessProfileSchema>

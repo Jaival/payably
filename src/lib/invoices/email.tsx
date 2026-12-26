@@ -26,7 +26,7 @@ export async function emailInvoice(
 
   try {
     const businessName = business?.name ?? 'Your supplier'
-    const sent = await sendEmail({
+    const result = await sendEmail({
       to,
       subject: `Invoice ${invoice.number} from ${businessName}`,
       replyTo: business?.email ?? undefined,
@@ -50,7 +50,7 @@ export async function emailInvoice(
         },
       ],
     })
-    return sent ? to : undefined
+    return result === 'sent' ? to : undefined
   } catch (error) {
     log.error('Could not email invoice', { id: invoice.id, error })
     return undefined
