@@ -10,7 +10,8 @@ node_modules
 .env*
 !.env.example
 e2e/*
-# playwright.config.ts imports this and the build type-checks that file
+# playwright.config.ts imports these and the build type-checks that file
+!e2e/cron.ts
 !e2e/outbox.ts
 coverage
 test-results
