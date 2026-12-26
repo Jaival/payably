@@ -1,8 +1,8 @@
 # Plan 007: Unpaid invoices remind the client by email, on the days the business picks
 
 > **Status of this document**: a plan for ROADMAP Phase 5. Nothing is built.
-> The owner answers the questions below first; the steps assume the
-> recommended answers.
+> The owner answered question 1 on 2026-12-26; questions 2 to 9 are open. The
+> steps assume the recommended answers.
 >
 > **Executor instructions**: Follow this plan step by step. Run every
 > verification command and confirm the expected result before moving on. If
@@ -14,12 +14,13 @@
 
 ## Questions for the owner
 
-Each has a recommended answer. Only the first changes the order of work.
+Each has a recommended answer. Only the first, now answered, changes the order
+of work.
 
 1. **Do reminders come before or after Stripe?** The roadmap puts them after
    v1.0, so after Stripe Connect.
-   **Recommended: before Stripe, right after email is live.** Reminders need
-   email and nothing from Stripe. The advisor's note in `plans/README.md`
+   **Answered 2026-12-26: before Stripe, right after email is live.** Reminders
+   need email and nothing from Stripe. The advisor's note in `plans/README.md`
    suggests the same.
 2. **Are reminders on by default?**
    **Recommended: off for every business, existing and new.** Clients should
