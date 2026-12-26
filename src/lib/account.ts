@@ -41,6 +41,7 @@ export async function exportAccount(userId: string, organizationId: string) {
         lines: { orderBy: (line) => asc(line.position) },
         payments: { orderBy: (payment) => asc(payment.id) },
         events: { orderBy: (event) => asc(event.id) },
+        reminders: { orderBy: (reminder) => asc(reminder.id) },
       },
     }),
   ])

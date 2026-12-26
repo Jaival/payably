@@ -11,6 +11,7 @@ const dataAccess = [
   'src/lib/auth.ts',
   'src/lib/clients/queries.ts',
   'src/lib/invoices/queries.ts',
+  'src/lib/invoices/reminder-queries.ts',
   'src/lib/organization.ts',
 ]
 

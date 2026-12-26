@@ -6,6 +6,7 @@ import {
   markInvoiceSent,
   recordPayment,
 } from '@/lib/invoices/queries'
+import { claimReminder } from '@/lib/invoices/reminder-queries'
 import {
   ensurePersonalOrganization,
   getActiveOrganization,
@@ -65,7 +66,7 @@ async function sentInvoice(organizationId: string) {
   return id!
 }
 
-it('exports invoices with their lines, payments and events, without link tokens', async () => {
+it('exports invoices with their lines, payments, events and reminders, without link tokens', async () => {
   const userId = await createUser('Ada')
   const organizationId = await createOrganization('ADA')
   const id = await sentInvoice(organizationId)
@@ -75,6 +76,7 @@ it('exports invoices with their lines, payments and events, without link tokens'
     method: 'cash',
     reference: 'till',
   })
+  await claimReminder(organizationId, id, { days: 7, to: 'c@example.com' })
 
   const exported = await exportAccount(userId, organizationId)
 
@@ -89,6 +91,7 @@ it('exports invoices with their lines, payments and events, without link tokens'
       lines: [{ description: 'Work', quantity: 1500 }],
       payments: [{ amount: 500, reference: 'till' }],
       events: [{ type: 'sent' }, { type: 'payment_recorded' }],
+      reminders: [{ days: 7, status: 'sending', sentTo: 'c@example.com' }],
     },
   ])
   expect(JSON.stringify(exported)).not.toContain('publicToken')
