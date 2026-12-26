@@ -19,7 +19,7 @@ REJECTED (with one-line rationale).
 - **004** — [A test fails when a signed-in entry point skips the session check](004-auth-guard-test.md) — P2, S, depends on: none — **DONE**
 - **005** — [New colors: Ledger with Teal, Petrol and Ink palettes (Clean) and Carbon (Brutal)](005-new-colors.md) — P2, M, depends on: 001 — **DONE** (applied with Mix A Ledger + Mix C Split + Logo D revamp)
 - **006** — [Main menu landmark and a skip link](006-nav-landmark-and-skip-link.md) — P3, S, depends on: none — **DONE**
-- **007** — [Unpaid invoices remind the client by email](007-payment-reminders.md) — P1, L, depends on: ROADMAP Phase 4 step 1 (domain and email) for its last PR — **TODO** (the owner answers its questions first; written 2026-12-26)
+- **007** — [Unpaid invoices remind the client by email](007-payment-reminders.md) — P1, L, depends on: ROADMAP Phase 4 step 1 (domain and email) for its last PR — **TODO** (the owner answered its questions on 2026-12-26; PR 1 and PR 2 can start)
 
 ## Dependency notes
 

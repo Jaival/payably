@@ -1,8 +1,8 @@
 # Plan 007: Unpaid invoices remind the client by email, on the days the business picks
 
 > **Status of this document**: a plan for ROADMAP Phase 5. Nothing is built.
-> The owner answered question 1 on 2026-12-26; questions 2 to 9 are open. The
-> steps assume the recommended answers.
+> The owner answered every question below on 2026-12-26, all as recommended.
+> The steps follow those answers.
 >
 > **Executor instructions**: Follow this plan step by step. Run every
 > verification command and confirm the expected result before moving on. If
@@ -12,45 +12,44 @@
 > **Drift check (run first)**: `git diff --stat 872b2a8..HEAD -- src/db/schema src/lib/email src/lib/invoices src/lib/organization.ts src/lib/account.ts src/test vercel.json`
 > Compare any changed file with "Current state" before you start.
 
-## Questions for the owner
+## Decisions by the owner
 
-Each has a recommended answer. Only the first, now answered, changes the order
-of work.
+All answered on 2026-12-26. Only the first changes the order of work.
 
 1. **Do reminders come before or after Stripe?** The roadmap puts them after
    v1.0, so after Stripe Connect.
-   **Answered 2026-12-26: before Stripe, right after email is live.** Reminders
+   **Decided: before Stripe, right after email is live.** Reminders
    need email and nothing from Stripe. The advisor's note in `plans/README.md`
    suggests the same.
 2. **Are reminders on by default?**
-   **Recommended: off for every business, existing and new.** Clients should
+   **Decided: off for every business, existing and new.** Clients should
    not get emails the business never chose to send. The settings suggest 3
    days before, on the due date and 7 days after.
 3. **Which days can a business pick?**
-   **Recommended: checkboxes for 7 and 3 days before, the due date, and 3, 7,
+   **Decided: checkboxes for 7 and 3 days before, the due date, and 3, 7,
    14 and 30 days after.** Free numbers need more checks and add little.
 4. **What time do they go out?**
-   **Recommended: once a day at 09:00 Berlin time, for everyone.** Clients of a
+   **Decided: once a day at 09:00 Berlin time, for everyone.** Clients of a
    US business then get them at night. An hourly run that waits for 09:00 in
    each business's time zone can come when such users exist.
 5. **Can the client stop reminders themselves?**
-   **Recommended: no unsubscribe link.** A client who opts out still owes the
+   **Decided: no unsubscribe link.** A client who opts out still owes the
    invoice, and the business would not know why it went quiet. The footer says
    who sent it and that a reply reaches the business. See "Law and mailbox
    rules"; this is not legal advice.
 6. **Can the business pause reminders for one invoice?**
-   **Recommended: yes, in the first version.** Without it, a business that
+   **Decided: yes, in the first version.** Without it, a business that
    agreed to wait has to turn reminders off for all clients.
 7. **Is the PDF attached?**
-   **Recommended: no, only the link.** The public page has the PDF and shows the
+   **Decided: no, only the link.** The public page has the PDF and shows the
    current balance.
 8. **How firm is the text, and in which language?**
-   **Recommended: one friendly English text for before, on and after the due
+   **Decided: one friendly English text for before, on and after the due
    date.** No late fees, no legal threat, no formal "Mahnung". The app is
    English only today.
 9. **Which Resend plan?** Free allows 100 emails a day, shared with sign-up
    and password reset emails.
-   **Recommended: stay on Free, send at most 50 reminders per run, and upgrade
+   **Decided: stay on Free, send at most 50 reminders per run, and upgrade
    when the log says the cap was reached.** Otherwise reminders could use up
    the quota and block sign-ups.
 
@@ -337,7 +336,7 @@ it, and no second one comes the day after.
 
 ## Done criteria
 
-- [ ] The owner answered the questions, and this plan matches the answers
+- [x] The owner answered the questions, and this plan matches the answers
 - [ ] An overdue invoice sends each of its reminders once, and the timeline
       shows them
 - [ ] Two runs on the same day send nothing twice (database and E2E test)
