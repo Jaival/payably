@@ -1,6 +1,7 @@
 import { relations, sql } from 'drizzle-orm'
 import {
   bigint,
+  boolean,
   check,
   date,
   foreignKey,
@@ -18,6 +19,7 @@ import { organization } from './auth'
 import { client } from './clients'
 import { id, timestamps } from './columns'
 import { payment } from './payments'
+import { invoiceReminder } from './reminders'
 
 // Overdue is not stored: it is a sent invoice past its due date (see
 // src/lib/invoices/status.ts).
@@ -89,6 +91,8 @@ export const invoice = pgTable(
     // The day the last of the balance arrived, in the business's calendar.
     paidOn: date({ mode: 'string' }),
     voidedAt: timestamp({ withTimezone: true }),
+    // Set by the business to stop payment reminders for this invoice only.
+    remindersPaused: boolean().notNull().default(false),
     ...timestamps,
   },
   (table) => [
@@ -198,15 +202,18 @@ export const invoiceEventTypes = [
   'payment_recorded',
   'payment_removed',
   'voided',
+  'reminder_sent',
 ] as const
 export type InvoiceEventType = (typeof invoiceEventTypes)[number]
 
-// The details an event carries: the address an invoice was emailed to, the
-// day a payment arrived and how much it was (in the invoice's currency).
+// The details an event carries: the address an invoice or reminder was
+// emailed to, the reminder's days from the due date, the day a payment
+// arrived and how much it was (in the invoice's currency).
 export type InvoiceEventData = {
   to?: string
   paidOn?: string
   amount?: number
+  days?: number
 }
 
 // Added in the same transaction as the change it records, never edited.
@@ -228,7 +235,7 @@ export const invoiceEvent = pgTable(
     ),
     check(
       'invoice_event_type_valid',
-      sql`${table.type} in ('sent', 'emailed', 'paid', 'unpaid', 'payment_recorded', 'payment_removed', 'voided')`,
+      sql`${table.type} in ('sent', 'emailed', 'paid', 'unpaid', 'payment_recorded', 'payment_removed', 'voided', 'reminder_sent')`,
     ),
   ],
 )
@@ -245,6 +252,7 @@ export const invoiceRelations = relations(invoice, ({ one, many }) => ({
   lines: many(invoiceLine),
   events: many(invoiceEvent),
   payments: many(payment),
+  reminders: many(invoiceReminder),
 }))
 
 export const invoiceLineRelations = relations(invoiceLine, ({ one }) => ({

@@ -1,5 +1,5 @@
 import { relations, sql } from 'drizzle-orm'
-import { check, pgTable, text, uuid } from 'drizzle-orm/pg-core'
+import { check, integer, pgTable, text, uuid } from 'drizzle-orm/pg-core'
 
 import { organization } from './auth'
 import { id, timestamps } from './columns'
@@ -35,6 +35,10 @@ export const businessProfile = pgTable(
     publicStyle: text({ enum: ['clean', 'match'] })
       .notNull()
       .default('clean'),
+    // When clients are reminded of unpaid invoices, in days from the due
+    // date: -3 is three days before, 0 the day itself. Empty means never.
+    // See src/lib/invoices/reminders.ts.
+    reminderDays: integer().array().notNull().default([]),
     ...timestamps,
   },
   (table) => [

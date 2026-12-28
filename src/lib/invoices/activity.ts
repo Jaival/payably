@@ -36,5 +36,15 @@ export function describeEvent(
       return `${payment()}${received} removed`
     case 'voided':
       return 'Voided'
+    case 'reminder_sent':
+      return data?.to && data.days !== undefined
+        ? `Reminder emailed to ${data.to} (${fromDueDate(data.days)})`
+        : 'Reminder emailed to the client'
   }
+}
+
+// "3 days before the due date": a reminder's rule, in words.
+function fromDueDate(days: number) {
+  if (days === 0) return 'on the due date'
+  return `${Math.abs(days)} days ${days < 0 ? 'before' : 'after'} the due date`
 }

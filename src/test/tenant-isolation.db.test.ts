@@ -8,6 +8,7 @@ import { today } from '@/lib/dates'
 import * as accounts from '@/lib/account'
 import * as clients from '@/lib/clients/queries'
 import * as invoices from '@/lib/invoices/queries'
+import * as reminders from '@/lib/invoices/reminder-queries'
 import * as organizations from '@/lib/organization'
 import { createOrganization, createUser } from '@/test/organizations'
 import { asc, eq, inArray, is } from 'drizzle-orm'
@@ -33,6 +34,7 @@ const {
   invoiceCounter,
   invoiceEvent,
   invoiceLine,
+  invoiceReminder,
   member,
   organization,
   payment,
@@ -42,12 +44,15 @@ const {
 // The business's today in these tests.
 const TODAY = '2026-10-21'
 
+const REMINDER = { days: 0, to: 'client@example.com' }
+
 // Tables owned through the table they reference rather than directly by an
 // organization.
 const ownedThrough: Record<string, string> = {
   invoice_line: 'invoice',
   invoice_event: 'invoice',
   payment: 'invoice',
+  invoice_reminder: 'invoice',
 }
 
 // Tables that hold no business's data: Stripe's event IDs.
@@ -91,6 +96,8 @@ type Mine = Business & {
   draftId: string
   paidId: string
   paymentId: string
+  // Claimed, waiting for its result.
+  reminderId: string
 }
 
 let mine: Mine
@@ -111,6 +118,19 @@ beforeAll(async () => {
     me.organizationId,
     paidId,
   )
+  await db
+    .update(businessProfile)
+    .set({ reminderDays: [0, 7] })
+    .where(eq(businessProfile.organizationId, me.organizationId))
+  await db
+    .update(client)
+    .set({ email: 'my-client@example.com' })
+    .where(eq(client.id, me.clientId))
+  const reminderId = await reminders.claimReminder(
+    me.organizationId,
+    me.sentId,
+    REMINDER,
+  )
   mine = {
     ...me,
     idleClientId: await clients.createClient(
@@ -120,6 +140,7 @@ beforeAll(async () => {
     draftId,
     paidId,
     paymentId,
+    reminderId: reminderId!,
   }
   theirs = await business('Their', 'THEIRS', 'UTC')
   before = await snapshot(mine.organizationId)
@@ -319,6 +340,85 @@ const invoiceProbes: Record<keyof typeof invoices, Probe> = {
   },
 }
 
+const reminderProbes: Record<keyof typeof reminders, Probe> = {
+  // Reads across businesses on purpose: the daily job has no session. Each
+  // row must still carry its own business's data.
+  async listReminderCandidates() {
+    await db
+      .update(businessProfile)
+      .set({ reminderDays: [3] })
+      .where(eq(businessProfile.organizationId, theirs.organizationId))
+    await db
+      .update(client)
+      .set({ email: 'their-client@example.com' })
+      .where(eq(client.id, theirs.clientId))
+    const listed = await reminders.listReminderCandidates(
+      new Date('2026-10-31T12:00:00Z'),
+    )
+    const of = (business: Business) =>
+      listed.filter((row) => row.organizationId === business.organizationId)
+    expect(of(mine)).toEqual([
+      expect.objectContaining({
+        invoiceId: mine.sentId,
+        to: 'my-client@example.com',
+        days: [0, 7],
+        // UTC+14
+        today: '2026-11-01',
+      }),
+    ])
+    expect(of(theirs)).toEqual([
+      expect.objectContaining({
+        invoiceId: theirs.sentId,
+        to: 'their-client@example.com',
+        days: [3],
+        today: '2026-10-31',
+      }),
+    ])
+  },
+  async claimReminder() {
+    expect(
+      await reminders.claimReminder(theirs.organizationId, mine.sentId, {
+        ...REMINDER,
+        days: 7,
+      }),
+    ).toBeUndefined()
+  },
+  async saveReminderResult() {
+    for (const status of ['sent', 'failed', 'unknown'] as const) {
+      expect(
+        await reminders.saveReminderResult(
+          theirs.organizationId,
+          mine.reminderId,
+          status,
+        ),
+      ).toBe(false)
+    }
+  },
+  // Closes every business's dead claims on purpose, like the job that calls
+  // it, but nothing else: my claim is recent and must stay open. In 2001, so
+  // it leaves the claims of tests running at the same time alone.
+  async closeDeadReminders() {
+    const id = await reminders.claimReminder(
+      theirs.organizationId,
+      theirs.sentId,
+      REMINDER,
+    )
+    await db
+      .update(invoiceReminder)
+      .set({ updatedAt: new Date('2001-01-01T00:00:00Z') })
+      .where(eq(invoiceReminder.id, id!))
+    const closed = await reminders.closeDeadReminders(
+      new Date('2001-01-01T02:00:00Z'),
+    )
+    expect(closed.map((row) => row.id)).not.toContain(mine.reminderId)
+    const [{ status }] = await db
+      .select({ status: invoiceReminder.status })
+      .from(invoiceReminder)
+      .where(eq(invoiceReminder.id, id!))
+    expect(status).toBe('unknown')
+  },
+}
+
 const accountProbes: Record<keyof typeof accounts, Probe> = {
   async exportAccount() {
     const userId = await createUser('Their exporter')
@@ -416,6 +516,7 @@ describe.each([
   ['@/lib/account', accounts, accountProbes],
   ['@/lib/clients/queries', clients, clientProbes],
   ['@/lib/invoices/queries', invoices, invoiceProbes],
+  ['@/lib/invoices/reminder-queries', reminders, reminderProbes],
   ['@/lib/organization', organizations, organizationProbes],
 ] as const)('%s, used by another business', (_, module, probes) => {
   it('has a probe for every function', () => {
@@ -513,6 +614,16 @@ async function snapshot(organizationId: string) {
         ),
       )
       .orderBy(asc(payment.id)),
+    reminders: await db
+      .select()
+      .from(invoiceReminder)
+      .where(
+        inArray(
+          invoiceReminder.invoiceId,
+          invoiceRows.map((row) => row.id),
+        ),
+      )
+      .orderBy(asc(invoiceReminder.id)),
     counter: await db
       .select()
       .from(invoiceCounter)
