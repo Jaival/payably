@@ -13,7 +13,7 @@ accessibility, E2E, performance and the `feat/dashboard` branch).
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) |
 REJECTED (with one-line rationale).
 
-- **001** — [The seed gives the demo account clients and invoices](001-seed-demo-data.md) — P1, S, depends on: none — **TODO**
+- **001** — [The seed gives the demo account clients and invoices](001-seed-demo-data.md) — P1, S, depends on: none — **DONE**
 - **002** — [Replacing the logo no longer breaks sent invoices](002-keep-replaced-logos.md) — P1, S, depends on: none — **DONE**
 - **003** — [A sent invoice can be emailed again](003-email-sent-invoice-again.md) — P1, M, depends on: none — **DONE**
 - **004** — [A test fails when a signed-in entry point skips the session check](004-auth-guard-test.md) — P2, S, depends on: none — **DONE**

@@ -61,23 +61,23 @@ Stop with `docker compose down`; add `-v` to delete the database volume.
 
 ## Scripts
 
-| Command                 | What it does                             |
-| ----------------------- | ---------------------------------------- |
-| `bun run dev`           | Start the dev server                     |
-| `bun run build`         | Production build                         |
-| `bun run start`         | Serve the production build               |
-| `bun run lint`          | ESLint                                   |
-| `bun run typecheck`     | TypeScript type check                    |
-| `bun run format`        | Format with Prettier                     |
-| `bun run test`          | Unit tests (Vitest)                      |
-| `bun run test:db`       | Database tests, on a migrated Postgres   |
-| `bun run test:e2e`      | End-to-end tests (Playwright)            |
-| `bun run commit`        | Conventional commit via Commitizen       |
-| `bun run db:generate`   | Generate a migration from schema changes |
-| `bun run db:migrate`    | Apply pending migrations                 |
-| `bun run db:seed`       | Seed a demo user and organization        |
-| `bun run db:studio`     | Browse the database in Drizzle Studio    |
-| `bun run auth:generate` | Regenerate the Better Auth tables        |
+| Command                 | What it does                                      |
+| ----------------------- | ------------------------------------------------- |
+| `bun run dev`           | Start the dev server                              |
+| `bun run build`         | Production build                                  |
+| `bun run start`         | Serve the production build                        |
+| `bun run lint`          | ESLint                                            |
+| `bun run typecheck`     | TypeScript type check                             |
+| `bun run format`        | Format with Prettier                              |
+| `bun run test`          | Unit tests (Vitest)                               |
+| `bun run test:db`       | Database tests, on a migrated Postgres            |
+| `bun run test:e2e`      | End-to-end tests (Playwright)                     |
+| `bun run commit`        | Conventional commit via Commitizen                |
+| `bun run db:generate`   | Generate a migration from schema changes          |
+| `bun run db:migrate`    | Apply pending migrations                          |
+| `bun run db:seed`       | Seed a demo user with sample clients and invoices |
+| `bun run db:studio`     | Browse the database in Drizzle Studio             |
+| `bun run auth:generate` | Regenerate the Better Auth tables                 |
 
 Run `bunx playwright install chromium` once before the first E2E run.
 
