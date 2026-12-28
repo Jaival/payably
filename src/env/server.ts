@@ -28,6 +28,9 @@ export const env = createEnv({
     EMAIL_FROM: z.string().default('Payably <onboarding@resend.dev>'),
     // Tests only: write emails as JSON files here instead of sending them.
     EMAIL_OUTBOX_DIR: z.string().optional(),
+    // Protects the scheduled jobs (/api/cron/...), which Vercel calls with it.
+    // Without it they are closed. Generate with `openssl rand -base64 32`.
+    CRON_SECRET: z.string().min(16).optional(),
     // Sentry, build time only: uploads source maps. Without it, production
     // stack traces stay minified.
     SENTRY_AUTH_TOKEN: z.string().optional(),

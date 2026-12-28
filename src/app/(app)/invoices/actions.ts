@@ -9,6 +9,7 @@ import {
   recordInvoiceEmailed,
   recordPayment,
   removePayment,
+  setRemindersPaused,
   updateDraft,
   voidInvoice,
 } from '@/lib/invoices/queries'
@@ -112,6 +113,26 @@ export async function emailSentInvoice(
   await recordInvoiceEmailed(organizationId, id, emailedTo)
   refresh()
   return { status: 'success', emailedTo }
+}
+
+export async function pauseReminders(id: string): Promise<InvoiceFormState> {
+  return setPaused(await requireOrganizationId(), id, true)
+}
+
+export async function resumeReminders(id: string): Promise<InvoiceFormState> {
+  return setPaused(await requireOrganizationId(), id, false)
+}
+
+async function setPaused(
+  organizationId: string,
+  id: string,
+  paused: boolean,
+): Promise<InvoiceFormState> {
+  if (!isUuid(id) || !(await setRemindersPaused(organizationId, id, paused))) {
+    return { status: 'error', message: 'This invoice isn’t awaiting payment.' }
+  }
+  refresh()
+  return { status: 'success' }
 }
 
 // Copies an invoice into a new draft dated today.

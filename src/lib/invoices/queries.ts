@@ -547,6 +547,21 @@ export async function recordInvoiceEmailed(
   })
 }
 
+// Stops or restarts payment reminders for one invoice. Returns false when
+// there is no such invoice awaiting payment.
+export async function setRemindersPaused(
+  organizationId: string,
+  id: string,
+  remindersPaused: boolean,
+) {
+  const updated = await db
+    .update(invoice)
+    .set({ remindersPaused })
+    .where(withStatus(organizationId, id, 'sent'))
+    .returning({ id: invoice.id })
+  return updated.length > 0
+}
+
 // An invoice's activity log, oldest first.
 export async function listInvoiceEvents(organizationId: string, id: string) {
   return db

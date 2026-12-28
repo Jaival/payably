@@ -16,6 +16,7 @@ import {
   listInvoiceEvents,
   markInvoiceSent,
   recordPayment,
+  setRemindersPaused,
   voidInvoice,
 } from './queries'
 import {
@@ -90,6 +91,25 @@ const remindersOf = (invoiceId: string) =>
     .select()
     .from(invoiceReminder)
     .where(eq(invoiceReminder.invoiceId, invoiceId))
+
+describe('setRemindersPaused', () => {
+  it('pauses and resumes an invoice awaiting payment, and no other', async () => {
+    const { organizationId, invoiceId } = await setUp()
+    const claim = () => claimReminder(organizationId, invoiceId, WEEK_AFTER)
+
+    expect(await setRemindersPaused(organizationId, invoiceId, true)).toBe(true)
+    expect(await claim()).toBeUndefined()
+    expect(await setRemindersPaused(organizationId, invoiceId, false)).toBe(
+      true,
+    )
+    expect(await claim()).toBeDefined()
+
+    await pay(organizationId, invoiceId)
+    expect(await setRemindersPaused(organizationId, invoiceId, true)).toBe(
+      false,
+    )
+  })
+})
 
 describe('listReminderCandidates', () => {
   // The query reads every business, so look only at this one's rows: other

@@ -18,17 +18,27 @@ type Email = {
   // Where replies go instead of EMAIL_FROM, e.g. the business that billed.
   replyTo?: string
   attachments?: { filename: string; content: Buffer }[]
+  // Resend accepts one email per key for 24 hours, so sending again with
+  // the same key and content never delivers a second copy.
+  idempotencyKey?: string
 }
 
-// Resolves to whether the email was handed over for delivery (or written to
-// the outbox). Failures are logged, never thrown.
+// How handing over an email went:
+//   sent          accepted for delivery (or written to the outbox)
+//   refused       not accepted, so nothing went out
+//   rate_limited  refused because a sending limit is reached
+//   unknown       no clear answer, so it may have gone out
+export type SendResult = 'sent' | 'refused' | 'rate_limited' | 'unknown'
+
+// Resolves to how it went. Failures are logged, never thrown.
 export async function sendEmail({
   to,
   subject,
   react,
   replyTo,
   attachments,
-}: Email) {
+  idempotencyKey,
+}: Email): Promise<SendResult> {
   const [html, text] = await Promise.all([
     render(react),
     render(react, { plainText: true }),
@@ -52,26 +62,34 @@ export async function sendEmail({
         })),
       }),
     )
-    return true
+    return 'sent'
   }
 
   if (!resend) {
     log.warn('Email not sent: no RESEND_API_KEY', { subject })
-    return false
+    return 'refused'
   }
 
-  const { error } = await resend.emails.send({
-    from: env.EMAIL_FROM,
-    to,
-    subject,
-    html,
-    text,
-    replyTo,
-    attachments,
+  const { error } = await resend.emails.send(
+    { from: env.EMAIL_FROM, to, subject, html, text, replyTo, attachments },
+    { idempotencyKey },
+  )
+  // The key was used with other content, so an earlier try was accepted:
+  // Resend doesn't keep the keys of emails it refused.
+  if (!error || error.name === 'invalid_idempotent_request') return 'sent'
+
+  // A key says which email it is without naming anyone, as subjects do.
+  log.error('Could not send email', {
+    ...(idempotencyKey ? { idempotencyKey } : { subject }),
+    error,
   })
-  if (error) {
-    log.error('Could not send email', { subject, error })
-    return false
+  if (
+    // No HTTP answer.
+    error.statusCode === null ||
+    // An earlier try with this key is still being handled.
+    error.name === 'concurrent_idempotent_requests'
+  ) {
+    return 'unknown'
   }
-  return true
+  return error.statusCode === 429 ? 'rate_limited' : 'refused'
 }
