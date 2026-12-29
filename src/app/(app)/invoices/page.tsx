@@ -518,7 +518,7 @@ function SortableHead({
           aria-hidden
           className={cn(
             'size-3.5',
-            !sorted && 'text-muted-foreground/60 brutal:text-background/60',
+            !sorted && 'text-muted-foreground/75 brutal:text-background/60',
           )}
         />
       </Link>

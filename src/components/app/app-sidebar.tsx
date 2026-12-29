@@ -111,7 +111,7 @@ function NavGroup({
                 asChild
                 isActive={isActivePath(pathname, item.href)}
                 tooltip={item.title}
-                className="border-l-2 border-transparent data-[active=true]:border-primary brutal:border-l-0"
+                className="border-l-2 border-transparent data-[active=true]:border-primary"
               >
                 <Link
                   href={item.href}

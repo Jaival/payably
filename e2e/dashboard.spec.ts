@@ -45,3 +45,29 @@ test('the dashboard adds up what’s owed and paid, per currency', async ({
   await figure('Paid this month').getByRole('link').click()
   await expect(page).toHaveURL('/invoices?status=paid')
 })
+
+test('a Brutal total keeps its status color when hovered', async ({ page }) => {
+  const business = await businessOf(await signUp(page))
+  const client = await seedClient(business, 'Ada Analytics')
+  await seedInvoice(business, client, 30000, {
+    issueDate: '2026-01-01',
+    dueDate: '2026-01-31',
+  })
+  await page.goto('/settings/appearance')
+  await page.getByRole('radio', { name: 'Brutal' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'brutal')
+
+  await page.goto('/dashboard')
+  const box = page
+    .getByRole('term')
+    .filter({ hasText: 'Overdue' })
+    .locator('xpath=..')
+  // Its text is dark in dark mode too, so it needs the bright fill behind it.
+  await box.hover()
+  await expect(box).toHaveCSS('translate', '2px 2px')
+  // Wait out the color fade, or the resting color would pass.
+  await box.evaluate((el) =>
+    Promise.all(el.getAnimations().map((animation) => animation.finished)),
+  )
+  await expect(box).toHaveCSS('background-color', 'rgb(255, 77, 46)')
+})

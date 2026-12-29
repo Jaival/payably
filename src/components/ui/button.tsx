@@ -22,7 +22,7 @@ const buttonVariants = cva(
           pressable,
         ),
         outline: cn(
-          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 brutal:bg-card',
+          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground hover:on-accent dark:border-input dark:bg-input/30 dark:hover:bg-input/50 brutal:bg-card',
           pressable,
         ),
         secondary: cn(
@@ -30,7 +30,7 @@ const buttonVariants = cva(
           pressable,
         ),
         ghost:
-          'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+          'hover:bg-accent hover:text-accent-foreground hover:on-accent dark:hover:bg-accent/50',
         // Palette colors are too light for text on Brutal's paper.
         link: 'text-primary underline-offset-4 hover:underline brutal:text-foreground brutal:underline brutal:decoration-2',
       },

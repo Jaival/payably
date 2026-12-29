@@ -55,7 +55,7 @@ export default function Home() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-16 px-6 py-16 md:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div className="flex flex-col gap-6">
-            <p className="font-figures text-xs font-semibold tracking-widest text-primary uppercase">
+            <p className="font-figures text-xs font-semibold tracking-widest text-primary uppercase brutal:text-foreground">
               Invoicing for freelancers &amp; solo studios
             </p>
             <h1 className="font-heading text-4xl font-bold tracking-tight text-balance sm:text-5xl">
@@ -162,7 +162,7 @@ export default function Home() {
         >
           {workflow.map((item) => (
             <div key={item.step} className="flex flex-col gap-2 p-6">
-              <span className="font-figures text-xs font-semibold text-primary">
+              <span className="font-figures text-xs font-semibold text-primary brutal:text-foreground">
                 {item.step}
               </span>
               <h2 className="font-heading text-base font-semibold">

@@ -271,6 +271,8 @@
   --figures: var(--font-geist-mono);
   /* Loud's dotted paper. */
   --dot: #ddd5c0;
+  /* A hovered table row. */
+  --row-hover: color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
 /*
@@ -302,6 +304,8 @@
     --sidebar-border: #fbf6e9;
     --sidebar-ring: #fbf6e9;
     --dot: #303030;
+    /* Fainter, so red and muted text stay readable on it. */
+    --row-hover: color-mix(in oklab, var(--accent) 15%, transparent);
   }
 }
 
@@ -389,6 +393,17 @@
     border-width: 2px;
     background-color: var(--card);
     box-shadow: 4px 4px 0 0 var(--foreground);
+  }
+}
+
+/*
+ * Goes with an accent fill, e.g. `hover:bg-accent hover:on-accent`. Brutal's
+ * lilac is as bright in dark mode as in light, so muted text on it is always
+ * light mode's dark one.
+ */
+@utility on-accent {
+  @variant brutal {
+    --muted-foreground: #4a4740;
   }
 }
 
