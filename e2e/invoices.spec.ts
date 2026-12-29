@@ -508,6 +508,36 @@ test.describe('in Tokyo', () => {
   })
 })
 
+test('the invoice form fits its page at every width', async ({ page }) => {
+  await seedClient(await businessOf(await signUp(page)), 'Ada Analytics')
+  await page.goto('/invoices/new')
+  await expect(line(page, 1)).toBeVisible()
+
+  // Phone, small tablet with and without the sidebar, laptop, desktop.
+  for (const width of [390, 700, 800, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    // Polled, because the sidebar slides in and out.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const { scrollWidth, clientWidth } = document.documentElement
+            return scrollWidth - clientWidth
+          }),
+        { message: `sideways scroll at ${width}px` },
+      )
+      .toBe(0)
+  }
+
+  // Beside the sidebar on a small tablet, the lines stack.
+  await page.setViewportSize({ width: 800, height: 900 })
+  const label = line(page, 1).getByText('Quantity')
+  await expect(label).not.toHaveCSS('position', 'absolute')
+  // On a desktop, the column headers replace the labels.
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(label).toHaveCSS('position', 'absolute')
+})
+
 test('invoices are private to their business', async ({ page, browser }) => {
   const owner = page
   await signUp(owner, 'Owner')
