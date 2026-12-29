@@ -421,6 +421,24 @@
   background-repeat: repeat-x;
 }
 
+/* The 404 pages: the lower half of the torn sheet drops into place. */
+@keyframes tear-off {
+  from {
+    translate: none;
+    rotate: none;
+  }
+}
+
+/* And the ledger's missing entry is struck out, from the top down. */
+@keyframes strike-out {
+  from {
+    clip-path: inset(-4px -4px 100% -4px);
+  }
+  to {
+    clip-path: inset(-4px);
+  }
+}
+
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;

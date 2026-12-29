@@ -56,7 +56,13 @@ const loudTilt =
 const printed =
   'print:border-current print:bg-transparent print:text-foreground'
 
-export function InvoiceStatusBadge({ status }: { status: DisplayStatus }) {
+export function InvoiceStatusBadge({
+  status,
+  label = labels[status],
+}: {
+  status: DisplayStatus
+  label?: string
+}) {
   return (
     <Badge
       variant="outline"
@@ -72,7 +78,7 @@ export function InvoiceStatusBadge({ status }: { status: DisplayStatus }) {
         printed,
       )}
     >
-      {labels[status]}
+      {label}
     </Badge>
   )
 }
