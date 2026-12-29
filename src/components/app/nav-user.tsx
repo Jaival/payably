@@ -59,7 +59,7 @@ export function NavUser({ user }: NavUserProps) {
             <SidebarMenuButton
               size="lg"
               aria-label="Account menu"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground data-[state=open]:on-accent"
             >
               {identity}
               <ChevronsUpDown className="ml-auto" />

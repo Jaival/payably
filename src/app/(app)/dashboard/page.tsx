@@ -260,7 +260,7 @@ export default async function DashboardPage() {
               </h2>
               <Link
                 href="/invoices"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-primary hover:underline brutal:text-foreground brutal:underline brutal:decoration-2"
               >
                 Open register →
               </Link>
@@ -384,7 +384,7 @@ function LedgerStat({
           <span aria-hidden className={cn('size-2 shrink-0', dotClass)} />
           {title}
         </Link>
-        <ArrowRight aria-hidden className="size-3.5 opacity-60" />
+        <ArrowRight aria-hidden className="size-3.5 opacity-75" />
       </dt>
       <dd
         className={cn(
