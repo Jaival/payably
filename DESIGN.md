@@ -37,6 +37,10 @@
   Why: ties the invoice document directly to Payably's torn-slip mark while keeping printed pages and Brutal's thick bottom border clean.
   <!-- 2026-12-17: "layout direction 1+3" / "Mix A (Ledger First) + Mix C use can select between them" -->
 
+- **A 404 is a Payably document with something missing. Signed-in users get the "Register gap" (`RegisterGap`): a ledger page whose entry 0404 is struck out with the bookkeeper's Z, between rows that link to Dashboard, Invoices, Clients and Settings; a missing invoice or client keeps the sidebar. Everyone else gets the "Torn page" (`TornPage`): a giant 404 on ruled paper, torn along the logo's teeth. A broken `/i/[token]` link is always the Torn page, and points the client to the sender, never to signing in or up. Copy never says whether a record exists in another business.**
+  Why: signed-in users need a way back to work, and first-time visitors remember the picture. All directions, in every style and mode, are in `docs/design/mockups/not-found.html`; "Zero invoice" (C) is kept there as a spare and is not built.
+  <!-- 2026-12-29: "i like all three save them" / "use A for signed-in users and B for everyone else" -->
+
 ## Color
 
 - **Clean (`clean` Ledger) and Split (`split`) share Plan 005's warm-paper base (`#fbfaf7` light / `#111311` dark) with three selectable palettes: Teal (`#0b6b6b` / `#3dd6c6`, default), Petrol (`#0f5c6e` / `#5ccbe0`), and Ink (`#1f3f7a` / `#8fb4ff`). Brutal uses one palette, Carbon (`#ffd400` actions, `#c9beff` nav highlights, `#ff4d2e` overdue, `#5cc8ff` sent, `#3ddc84` paid, `#d6d2c6` draft). Retired `emerald` / `sunshine` tokens must never be reintroduced (enforced by `src/test/design-tokens.test.ts`).**

@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payably 404 page mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..700&family=Instrument+Sans:wght@400..700&family=Plus+Jakarta+Sans:wght@500..800&display=swap"
+    />
+    <style>
+      /* ---------- Mockup controls (not part of the design) ---------- */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        align-items: end;
+        padding: 0 0 14px;
+        font:
+          13px/1.3 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        color: var(--foreground, #1a1a17);
+      }
+      .bar fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      .bar legend {
+        padding: 0 0 4px;
+        font-size: 12px;
+        color: var(--muted-foreground, #66635b);
+      }
+      .seg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .seg button {
+        font: inherit;
+        min-height: 30px;
+        padding: 4px 10px;
+        color: inherit;
+        background: transparent;
+        border: 1px solid var(--border, #cfcabd);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--foreground, #1a1a17);
+        color: var(--background, #fff);
+        border-color: var(--foreground, #1a1a17);
+      }
+      .bar button:focus-visible {
+        outline: 2px solid var(--ring, #0b6b6b);
+        outline-offset: 2px;
+      }
+      .tag {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        align-items: baseline;
+      }
+      .tag b {
+        letter-spacing: 0.06em;
+      }
+      .stage {
+        overflow: hidden;
+      }
+
+      /* ---------- Tokens, copied from src/app/globals.css ---------- */
+      .pv {
+        --background: #fbfaf7;
+        --foreground: #1a1a17;
+        --card: #ffffff;
+        --primary: #0b6b6b;
+        --primary-foreground: #ffffff;
+        --muted: #f1efe9;
+        --muted-foreground: #66635b;
+        --accent: #e3f2f1;
+        --accent-foreground: #0a3b3b;
+        --destructive: #b42318;
+        --border: #e2dfd6;
+        --rule: #e2dfd6;
+        --input: #cfcabd;
+        --ring: #0b6b6b;
+        --sidebar: #f6f4ee;
+        --row-hover: #f1efe980;
+        --bw: 1px;
+        color-scheme: light;
+      }
+      .pv[data-palette='petrol'] {
+        --primary: #0f5c6e;
+        --accent: #e2f0f4;
+        --accent-foreground: #0a3440;
+        --ring: #0f5c6e;
+      }
+      .pv[data-palette='ink'] {
+        --primary: #1f3f7a;
+        --accent: #e6ecf7;
+        --accent-foreground: #14274d;
+        --ring: #1f3f7a;
+      }
+      .pv.dark {
+        --background: #111311;
+        --foreground: #ecebe4;
+        --card: #191c19;
+        --primary: #3dd6c6;
+        --primary-foreground: #052826;
+        --muted: #232723;
+        --muted-foreground: #a3a69c;
+        --accent: #1b3231;
+        --accent-foreground: #d2f4f0;
+        --destructive: #f97066;
+        --border: #2f322f;
+        --rule: #2f322f;
+        --input: #3a3d3a;
+        --ring: #3dd6c6;
+        --sidebar: #191c19;
+        --row-hover: #23272380;
+        color-scheme: dark;
+      }
+      .pv.dark[data-palette='petrol'] {
+        --primary: #5ccbe0;
+        --primary-foreground: #04262e;
+        --accent: #1a3038;
+        --accent-foreground: #d3f0f7;
+        --ring: #5ccbe0;
+      }
+      .pv.dark[data-palette='ink'] {
+        --primary: #8fb4ff;
+        --primary-foreground: #0a1a3a;
+        --accent: #1c2740;
+        --accent-foreground: #dbe6ff;
+        --ring: #8fb4ff;
+      }
+      .pv.brutal {
+        --background: #f2eee4;
+        --foreground: #0a0a0a;
+        --card: #fffdf7;
+        --primary: #ffd400;
+        --primary-foreground: #0a0a0a;
+        --muted: #e6e0d0;
+        --muted-foreground: #4a4740;
+        --accent: #c9beff;
+        --accent-foreground: #0a0a0a;
+        --destructive: #c2261a;
+        --border: #0a0a0a;
+        --rule: #0a0a0a;
+        --input: #0a0a0a;
+        --ring: #0a0a0a;
+        --sidebar: #fffdf7;
+        --dot: #ddd5c0;
+        --row-hover: #c9beff66;
+        --bw: 2px;
+      }
+      .pv.brutal.dark {
+        --background: #121212;
+        --foreground: #fbf6e9;
+        --card: #1e1e1e;
+        --muted: #2a2a2a;
+        --muted-foreground: #b8b2a4;
+        --destructive: #ff7a66;
+        --border: #fbf6e9;
+        --rule: #fbf6e9;
+        --input: #fbf6e9;
+        --ring: #fbf6e9;
+        --sidebar: #1e1e1e;
+        --dot: #303030;
+        --row-hover: #c9beff26;
+      }
+
+      /* ---------- Page frame ---------- */
+      .pv {
+        width: 1280px;
+        min-height: 800px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--input);
+        background: var(--background);
+        color: var(--foreground);
+        font:
+          16px/1.5 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .pv.phone {
+        width: 390px;
+        min-height: 780px;
+      }
+      .pv.loud .canvas {
+        background-image: radial-gradient(var(--dot) 1.4px, transparent 1.4px);
+        background-size: 16px 16px;
+      }
+      .pv a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .pv a:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+      .pv h1 {
+        margin: 0;
+        font: 700 44px/1.1 'Plus Jakarta Sans';
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      .phone h1 {
+        font-size: 32px;
+      }
+      .loud h1 {
+        width: fit-content;
+        padding: 6px 14px 8px;
+        color: #0a0a0a;
+        background: var(--accent);
+        border: 2px solid var(--foreground);
+        box-shadow: 4px 4px 0 var(--foreground);
+        rotate: -1.2deg;
+        margin-bottom: 8px;
+      }
+      .lead {
+        margin: 0;
+        max-width: 46ch;
+        color: var(--muted-foreground);
+        font-size: 17px;
+      }
+      .mono {
+        font-family: 'Geist Mono', monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        padding: 0 32px;
+        border-bottom: var(--bw) solid var(--border);
+      }
+      .phone .top {
+        padding: 0 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        font: 700 20px 'Plus Jakarta Sans';
+        letter-spacing: -0.02em;
+      }
+      .brand svg {
+        width: 28px;
+        height: 28px;
+      }
+      .foot {
+        display: flex;
+        gap: 20px;
+        padding: 18px 32px;
+        border-top: var(--bw) solid var(--border);
+        color: var(--muted-foreground);
+        font-size: 14px;
+      }
+      .foot a {
+        padding: 4px 0;
+      }
+      .foot a:hover {
+        color: var(--foreground);
+        text-decoration: underline;
+      }
+      .phone .foot {
+        padding: 14px 16px;
+      }
+      .shell {
+        flex: 1;
+        display: flex;
+      }
+      .rail {
+        width: 256px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 16px 12px;
+        font-size: 14px;
+        background: var(--sidebar);
+        border-right: var(--bw) solid var(--border);
+      }
+      .rail .brand {
+        margin: 0 6px 12px;
+      }
+      .rail .btn {
+        margin-bottom: 10px;
+      }
+      .rail a:not(.btn, .brand) {
+        padding: 8px 10px;
+      }
+      .rail a:not(.btn, .brand):hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+      .rail .end {
+        margin-top: auto;
+      }
+      .canvas {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .crumb {
+        display: flex;
+        align-items: center;
+        height: 48px;
+        padding: 0 24px;
+        font-size: 14px;
+        background: var(--background);
+        border-bottom: var(--bw) solid var(--border);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 20px;
+        font-weight: 500;
+        font-size: 15px;
+        background: var(--card);
+        border: var(--bw) solid var(--input);
+      }
+      .btn:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+      .btn.main {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .btn.main:hover {
+        filter: brightness(0.94);
+      }
+      .brutal .btn {
+        border-color: var(--foreground);
+        box-shadow: 3px 3px 0 var(--foreground);
+        transition:
+          translate 75ms,
+          box-shadow 75ms;
+      }
+      .brutal .btn:hover {
+        translate: 3px 3px;
+        box-shadow: none;
+      }
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .link {
+        display: inline-block;
+        padding: 8px 0;
+        text-decoration: underline !important;
+        text-underline-offset: 4px;
+      }
+      /* The status badge in each account style. */
+      .stamp {
+        display: inline-block;
+        flex: none;
+        padding: 3px 9px;
+        font: 600 12px/1.4 'Geist Mono';
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: var(--destructive);
+        background: var(--card);
+        border: 1.5px solid var(--destructive);
+      }
+      .split .stamp {
+        font: 500 13px/1.4 'Instrument Sans';
+        letter-spacing: 0;
+        text-transform: none;
+        border-color: transparent;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+      }
+      .brutal .stamp {
+        color: #0a0a0a;
+        background: #ff4d2e;
+        border: 2px solid var(--foreground);
+        box-shadow: 2px 2px 0 var(--foreground);
+      }
+      .loud .stamp {
+        rotate: -3deg;
+      }
+      .path {
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
+
+      /* ---------- A: The gap in the register ---------- */
+      .reg {
+        width: 100%;
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 56px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+      .shell .reg {
+        padding: 32px 24px;
+        margin: 0;
+      }
+      .phone .reg {
+        padding: 32px 16px;
+        gap: 24px;
+      }
+      .reg header {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .book {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        background: var(--card);
+        border: solid var(--border);
+        border-width: 1px 0;
+      }
+      .brutal .book {
+        border: 2px solid var(--foreground);
+        box-shadow: 4px 4px 0 var(--foreground);
+      }
+      .book li + li {
+        border-top: 1px solid var(--rule);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 96px 200px 1fr 24px;
+        gap: 16px;
+        align-items: center;
+        min-height: 52px;
+        padding: 12px 16px;
+      }
+      .row .no,
+      .row .what {
+        color: var(--muted-foreground);
+      }
+      .row .no {
+        font-size: 14px;
+      }
+      .row .name {
+        font-weight: 600;
+      }
+      .row .go {
+        text-align: right;
+        transition: translate 120ms;
+      }
+      a.row:hover {
+        background: var(--row-hover);
+      }
+      a.row:hover .go {
+        translate: 4px 0;
+      }
+      a.row:hover .name {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .phone .row {
+        grid-template-columns: 52px 1fr 20px;
+        gap: 2px 12px;
+      }
+      .phone .row .what {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: 14px;
+      }
+      .phone .row .go {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      .gap {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px 40px;
+        padding: 26px 16px 24px;
+        border-block: 1px solid var(--foreground);
+      }
+      .brutal .gap {
+        border-block-width: 2px;
+      }
+      .book li.gap + li {
+        border-top: 0;
+      }
+      .gap .big {
+        margin-left: -6px;
+        font: 500 148px/0.86 'Geist Mono';
+        letter-spacing: -0.06em;
+      }
+      .gap .meta {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 14px;
+        color: var(--muted-foreground);
+      }
+      .gap svg {
+        width: 100%;
+        height: 112px;
+        overflow: visible;
+        animation: strike 600ms cubic-bezier(0.6, 0, 0.2, 1) both;
+      }
+      .gap path {
+        fill: none;
+        stroke: var(--destructive);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .brutal .gap path {
+        stroke-width: 4;
+      }
+      @keyframes strike {
+        from {
+          clip-path: inset(-4px -4px 100% -4px);
+        }
+        to {
+          clip-path: inset(-4px);
+        }
+      }
+      .phone .gap {
+        column-gap: 20px;
+      }
+      .phone .gap .big {
+        margin-left: -3px;
+        font-size: 84px;
+      }
+      .phone .gap svg {
+        height: 68px;
+      }
+      .phone .gap .meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      /* ---------- B: The torn page ---------- */
+      .torn {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 40px;
+        padding: 0 32px 48px;
+        overflow: hidden;
+      }
+      .phone .torn {
+        justify-content: flex-start;
+        padding: 0 16px 32px;
+      }
+      .torn svg {
+        display: block;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        overflow: visible;
+      }
+      .sheet {
+        fill: var(--card);
+        stroke: var(--input);
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .brutal .sheet {
+        stroke: var(--foreground);
+        stroke-width: 2;
+      }
+      .shade {
+        display: none;
+        fill: var(--foreground);
+      }
+      .brutal .shade {
+        display: block;
+      }
+      .lines {
+        stroke: var(--rule);
+        vector-effect: non-scaling-stroke;
+      }
+      .brutal .lines {
+        stroke: var(--muted);
+      }
+      .digits {
+        font: 800 400px 'Plus Jakarta Sans';
+        letter-spacing: -0.04em;
+        fill: var(--primary);
+      }
+      .brutal .digits {
+        stroke: #0a0a0a;
+        stroke-width: 10;
+        paint-order: stroke;
+      }
+      .drop {
+        transform: translate(22px, 46px) rotate(2.4deg);
+        transform-origin: 0 230px;
+        animation: drop 520ms cubic-bezier(0.3, 0, 0.2, 1) both;
+      }
+      @keyframes drop {
+        from {
+          transform: none;
+        }
+      }
+      .say {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px 48px;
+        align-items: end;
+      }
+      .say > div {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .phone .say {
+        grid-template-columns: 1fr;
+      }
+
+      /* ---------- C: The zero invoice ---------- */
+      .bill {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 0;
+      }
+      .phone .bill {
+        padding: 20px 16px 32px;
+      }
+      .paper {
+        padding: 40px 44px 36px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .phone .paper {
+        padding: 24px 20px;
+      }
+      .brutal .paper {
+        border: 2px solid var(--foreground);
+        box-shadow: 4px 4px 0 var(--foreground);
+      }
+      .tear {
+        height: 10px;
+        background:
+          linear-gradient(-45deg, var(--background) 5px, transparent 0),
+          linear-gradient(45deg, var(--background) 5px, transparent 0),
+          var(--card);
+        background-size:
+          10px 10px,
+          10px 10px,
+          auto;
+      }
+      .brutal .tear {
+        display: none;
+      }
+      .paper .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .paper .head .mono {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .paper h1 {
+        font-size: 34px;
+      }
+      .phone .paper h1 {
+        font-size: 28px;
+      }
+      .items {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      .items th {
+        padding: 8px 0;
+        text-align: left;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--muted-foreground);
+        border-bottom: 1px solid var(--foreground);
+      }
+      .items td {
+        padding: 12px 0;
+        vertical-align: top;
+        border-bottom: 1px solid var(--rule);
+      }
+      .items .n {
+        padding-left: 16px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .items small {
+        color: var(--muted-foreground);
+        font-size: 13px;
+      }
+      .total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-weight: 600;
+      }
+      .total .mono {
+        font-size: 40px;
+        letter-spacing: -0.03em;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pv * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar" id="bar"></div>
+    <div class="stage" id="stage"><div id="pv"></div></div>
+
+    <script>
+      const options = {
+        dir: [
+          'Direction',
+          { a: 'A Register gap', b: 'B Torn page', c: 'C Zero invoice' },
+        ],
+        who: [
+          'Who sees it',
+          {
+            wrong: 'Wrong address',
+            long: 'Very long address',
+            missing: 'Signed in, missing invoice',
+            dead: 'Client, dead invoice link',
+          },
+        ],
+        style: [
+          'Style',
+          {
+            clean: 'Ledger',
+            split: 'Split',
+            brutal: 'Brutal',
+            loud: 'Brutal Loud',
+          },
+        ],
+        palette: ['Palette', { teal: 'Teal', petrol: 'Petrol', ink: 'Ink' }],
+        mode: ['Mode', { light: 'Light', dark: 'Dark' }],
+        size: ['Size', { desktop: 'Desktop', phone: 'Phone' }],
+      }
+      const state = {
+        dir: 'a',
+        who: 'wrong',
+        style: 'clean',
+        palette: 'teal',
+        mode: 'light',
+        size: innerWidth < 560 ? 'phone' : 'desktop',
+      }
+      // Preset from the address, e.g. #dir=b&mode=dark
+      for (const [k, v] of new URLSearchParams(location.hash.slice(1)))
+        if (options[k]?.[1][v]) state[k] = v
+
+      const cases = {
+        wrong: {
+          path: '/invoces/overdue',
+          title: 'There’s no page at this address.',
+          lead: 'Check it for a typo, or start again from the home page.',
+          main: ['Go to the home page', '/'],
+          side: ['Sign in', '/sign-in'],
+          before: [
+            ['Home', 'What Payably does', '/'],
+            ['Sign in', 'Your invoices and clients', '/sign-in'],
+          ],
+          after: [
+            ['Create an account', 'It’s free', '/sign-up'],
+            ['Privacy', 'What we store, and why', '/privacy'],
+          ],
+          item: 'Page you asked for',
+        },
+        missing: {
+          path: '/invoices/7f3c19e2',
+          title: 'We can’t find this invoice.',
+          lead: 'It may be a draft that was deleted, or an invoice from another business.',
+          main: ['See all invoices', '/invoices'],
+          side: ['Go to the dashboard', '/dashboard'],
+          before: [
+            ['Dashboard', 'Who owes you, and who’s late', '/dashboard'],
+            ['Invoices', 'Every draft, sent and paid invoice', '/invoices'],
+          ],
+          after: [
+            ['Clients', 'The people you bill', '/clients'],
+            ['Settings', 'Your business and style', '/settings'],
+          ],
+          item: 'Invoice you asked for',
+        },
+        dead: {
+          path: '/i/Vq8xT2mLr',
+          title: 'This invoice link doesn’t work.',
+          lead: 'Part of the link may be missing. Open it again from the original message, or ask the sender for a new one.',
+          side: ['What is Payably?', '/'],
+          before: [
+            ['Check the link', 'Open it again from the original message'],
+            ['Ask the sender', 'They can send you a new link'],
+          ],
+          after: [['About Payably', 'The app this invoice was made with', '/']],
+          item: 'Invoice link you opened',
+        },
+      }
+      cases.long = {
+        ...cases.wrong,
+        path: '/invoices/2026/december/northwind-studio-gmbh-and-co-kg/design-system-audit-and-component-library-handover/INV-2026-0004-final-final-v2?ref=newsletter&utm_campaign=winter',
+      }
+
+      const logo = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 6h40v50l-6.67-5-6.66 5-6.67-5-6.67 5-6.66-5L12 56z" fill="var(--primary)" data-ink/><rect x="21" y="14" width="22" height="3.5" fill="var(--primary-foreground)" opacity=".5"/><path d="M22 30l7 7 14-14" fill="none" stroke="var(--primary-foreground)" stroke-width="6.5" stroke-linecap="square"/></svg>`
+      const link = ([text, href], cls) =>
+        `<a class="${cls}" href="${href}">${text}</a>`
+      const actions = (c) =>
+        c.main
+          ? `<div class="acts">${link(c.main, 'btn main')}${link(c.side, 'btn')}</div>`
+          : `<div>${link(c.side, 'link')}</div>`
+      const stamp = '<span class="stamp">Not found</span>'
+
+      const views = {
+        a(c) {
+          let no = 404 - c.before.length
+          const row = ([name, what, href]) => {
+            const cells = `<span class="no mono">0${no++}</span><span class="name">${name}</span><span class="what">${what}</span>`
+            return href
+              ? `<li><a class="row" href="${href}">${cells}<span class="go" aria-hidden="true">→</span></a></li>`
+              : `<li><div class="row">${cells}</div></li>`
+          }
+          const before = c.before.map(row).join('')
+          no++
+          return `<main class="reg"><header><h1>${c.title}</h1><p class="lead">${c.lead}</p></header>
+            <ol class="book">${before}
+              <li class="gap"><span class="big">0404</span>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 6H100L0 94H100"/></svg>
+                <span class="meta">${stamp}<span class="mono path">${c.path.replace(/&/g, '&amp;')}</span></span></li>
+              ${c.after.map(row).join('')}</ol></main>`
+        },
+        b(c) {
+          // The tear uses the logo's tooth shape, 40 wide and 30 deep.
+          const teeth = Array.from({ length: 27 }, (_, i) => i * 40)
+          const top = `M20 -20 H1100 V215 ${teeth.map((x) => `L${1080 - x} 245 L${1060 - x} 215`).join(' ')} Z`
+          const low = `M20 215 ${teeth.map((x) => `L${40 + x} 245 L${60 + x} 215`).join(' ')} V420 H20 Z`
+          const lines = [60, 120, 180, 240, 300, 360]
+            .map((y) => `<path class="lines" d="M20 ${y}H1100"/>`)
+            .join('')
+          const half = (id, d) =>
+            `<path class="shade" d="${d}" transform="translate(5 5)"/><path class="sheet" d="${d}"/><g clip-path="url(#${id})">${lines}<text class="digits" x="560" y="362" text-anchor="middle">404</text></g><path class="sheet" d="${d}" style="fill:none"/>`
+          return `<main class="torn"><svg viewBox="20 0 1080 490" role="img" aria-label="404, on a page torn in half">
+            <clipPath id="t"><path d="${top}"/></clipPath><clipPath id="l"><path d="${low}"/></clipPath>
+            <g class="drop">${half('l', low)}</g>${half('t', top)}</svg>
+            <div class="say"><div><h1>${c.title}</h1><p class="lead">${c.lead}</p><span class="mono path" style="font-size:14px">${c.path.replace(/&/g, '&amp;')}</span></div>${actions(c)}</div></main>`
+        },
+        c(c) {
+          // A client must never mistake this for a real invoice, so a dead
+          // invoice link shows no amounts.
+          const money = !!c.main
+          const path = `<br><small class="mono path">${c.path.replace(/&/g, '&amp;')}</small>`
+          const items = money
+            ? `<table class="items"><thead><tr><th>Description</th><th class="n">Amount</th></tr></thead><tbody>
+                <tr><td>${c.item}${path}</td><td class="n mono">€0.00</td></tr>
+                <tr><td>Time spent looking for it</td><td class="n">No charge</td></tr></tbody></table>
+               <div class="total"><span>You owe</span><span class="mono">€0.00</span></div>`
+            : `<table class="items"><tbody><tr><td>${c.item}${path}</td><td class="n">Not found</td></tr></tbody></table>`
+          return `<main class="bill"><div class="paper"><div class="head"><span class="mono">${money ? 'No. 0404' : 'Error 404'}</span>${stamp}</div>
+            <div style="display:grid;gap:12px"><h1>${c.title}</h1><p class="lead">${c.lead}</p></div>${items}${actions(c)}</div><div class="tear"></div></main>`
+        },
+      }
+
+      const pv = document.getElementById('pv')
+      const stage = document.getElementById('stage')
+      const bar = document.getElementById('bar')
+
+      function fit() {
+        const width = state.size === 'phone' ? 390 : 1280
+        pv.style.zoom = Math.min(1, stage.clientWidth / width)
+      }
+
+      function draw() {
+        const c = cases[state.who]
+        const brutal = state.style === 'brutal' || state.style === 'loud'
+        const phone = state.size === 'phone'
+        pv.className = `pv ${state.style} ${brutal ? 'brutal' : ''} ${state.mode} ${phone ? 'phone' : ''}`
+        pv.dataset.palette = brutal ? 'teal' : state.palette
+        const body = views[state.dir](c)
+        const brand = `<a class="brand" href="/">${logo}Payably</a>`
+        const inApp = state.who === 'missing'
+        pv.innerHTML = inApp
+          ? `<div class="shell">${
+              phone
+                ? ''
+                : `<nav class="rail" aria-label="Main">${brand}<a class="btn main" href="/invoices/new">New invoice</a><a href="/dashboard">Dashboard</a><a href="/invoices">Invoices</a><a href="/clients">Clients</a><a class="end" href="/settings">Settings</a></nav>`
+            }<div class="canvas"><div class="crumb">Invoices</div>${body}</div></div>`
+          : `<div class="top">${brand}${state.who === 'dead' ? '' : '<a class="btn" style="min-height:40px;padding:0 14px" href="/sign-in">Sign in</a>'}</div>
+             <div class="canvas">${body}</div>
+             <div class="foot"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/impressum">Impressum</a></div>`
+        if (brutal)
+          for (const el of pv.querySelectorAll('[data-ink]')) {
+            el.setAttribute('stroke', 'var(--foreground)')
+            el.setAttribute('stroke-width', '4')
+          }
+        fit()
+      }
+
+      bar.innerHTML =
+        `<div class="tag"><b>MOCKUP</b><span id="went" role="status">Click any link to see where it goes.</span></div>` +
+        Object.entries(options)
+          .map(
+            ([key, [label, values]]) =>
+              `<fieldset><legend>${label}</legend><div class="seg">${Object.entries(
+                values,
+              )
+                .map(
+                  ([v, text]) =>
+                    `<button type="button" data-key="${key}" data-value="${v}" aria-pressed="${state[key] === v}">${text}</button>`,
+                )
+                .join('')}</div></fieldset>`,
+          )
+          .join('')
+      bar.addEventListener('click', (event) => {
+        const { key, value } = event.target.dataset
+        if (!key) return
+        state[key] = value
+        for (const b of bar.querySelectorAll(`[data-key=${key}]`))
+          b.setAttribute('aria-pressed', b.dataset.value === value)
+        draw()
+      })
+      pv.addEventListener('click', (event) => {
+        const a = event.target.closest('a')
+        if (!a) return
+        event.preventDefault()
+        document.getElementById('went').textContent =
+          `Goes to ${a.getAttribute('href')}`
+      })
+      addEventListener('resize', fit)
+      draw()
+    </script>
+  </body>
+</html>
