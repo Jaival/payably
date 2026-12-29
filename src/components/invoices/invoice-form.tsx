@@ -59,9 +59,11 @@ type InvoiceFormProps = {
   clients: Option[]
 }
 
-// Columns of a line on wider screens; the header row shares them.
+// Columns of a line where the form (its FieldGroup) is wide enough for them;
+// the header row shares them. The sidebar takes space too, so the width of
+// the screen doesn't tell.
 const lineGrid =
-  'sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_7rem_4.5rem_4.5rem_7rem_2.25rem] sm:items-start sm:gap-2'
+  '@min-[40rem]:grid @min-[40rem]:grid-cols-[minmax(0,1fr)_5rem_7rem_4.5rem_4.5rem_7rem_2.25rem] @min-[40rem]:items-start @min-[40rem]:gap-2'
 
 export function InvoiceForm({ id, invoice, clients }: InvoiceFormProps) {
   const router = useRouter()
@@ -220,7 +222,7 @@ export function InvoiceForm({ id, invoice, clients }: InvoiceFormProps) {
               <FieldLegend>Items</FieldLegend>
               <div
                 aria-hidden
-                className={`${lineGrid} hidden text-sm font-medium text-muted-foreground sm:grid`}
+                className={`${lineGrid} hidden text-sm font-medium text-muted-foreground`}
               >
                 <span>Description</span>
                 <span>Quantity</span>
@@ -229,15 +231,15 @@ export function InvoiceForm({ id, invoice, clients }: InvoiceFormProps) {
                 <span>Disc. %</span>
                 <span className="text-right">Amount</span>
               </div>
-              <div className="flex flex-col gap-6 sm:gap-3">
+              <div className="flex flex-col gap-6 @min-[40rem]:gap-3">
                 {values.lines.map((line, index) => (
                   <fieldset
                     key={line.key}
                     className={`${lineGrid} flex flex-col gap-3`}
                   >
-                    {/* A heading where lines stack; the header row replaces it on wider
-                        screens. */}
-                    <legend className="mb-3 text-sm font-semibold sm:sr-only">
+                    {/* A heading where lines stack; the header row replaces it
+                        where they don't. */}
+                    <legend className="mb-3 text-sm font-semibold @min-[40rem]:sr-only">
                       Line {index + 1}
                     </legend>
                     <LineField
@@ -287,8 +289,8 @@ export function InvoiceForm({ id, invoice, clients }: InvoiceFormProps) {
                       }
                       error={errorFor(`lines.${index}.discountRate`)}
                     />
-                    <p className="flex justify-between font-figures text-sm tabular-nums sm:block sm:h-9 sm:content-center sm:text-right">
-                      <span className="text-muted-foreground sm:sr-only">
+                    <p className="flex justify-between font-figures text-sm tabular-nums @min-[40rem]:block @min-[40rem]:h-9 @min-[40rem]:content-center @min-[40rem]:text-right">
+                      <span className="text-muted-foreground @min-[40rem]:sr-only">
                         Amount
                       </span>{' '}
                       <output>
@@ -299,7 +301,7 @@ export function InvoiceForm({ id, invoice, clients }: InvoiceFormProps) {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="self-end sm:self-auto"
+                      className="self-end @min-[40rem]:self-auto"
                       aria-label={`Remove line ${index + 1}`}
                       disabled={values.lines.length === 1}
                       onClick={() => removeLine(line.key)}
@@ -372,8 +374,8 @@ type LineFieldProps = Omit<React.ComponentProps<typeof Input>, 'onChange'> & {
   error?: string
 }
 
-// A line's input. Its label shows on small screens, where lines stack; wider
-// screens show the column header instead.
+// A line's input. Its label shows where lines stack; where they don't, the
+// column header does.
 function LineField({
   id,
   label,
@@ -383,7 +385,12 @@ function LineField({
 }: LineFieldProps) {
   return (
     <Field data-invalid={error ? true : undefined} className="gap-1.5">
-      <FieldLabel htmlFor={id} className="sm:sr-only">
+      {/* Field makes its children full width. Hidden, the label would still
+          be that wide, and the page would scroll sideways. */}
+      <FieldLabel
+        htmlFor={id}
+        className="@min-[40rem]:sr-only @min-[40rem]:w-px!"
+      >
         {label}
       </FieldLabel>
       <Input
