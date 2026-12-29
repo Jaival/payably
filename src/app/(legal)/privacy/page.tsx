@@ -105,8 +105,18 @@ export default function PrivacyPage() {
       </ul>
       <p>
         Payably does not take online payments and does not hold card or bank
-        login details. It does not send email yet, so for now you share invoices
-        by link or as a PDF.
+        login details.
+      </p>
+
+      <h2>Email</h2>
+      <p>
+        We use Resend to send email. To confirm your email address or reset your
+        password, it receives your email address and the link we send you.
+      </p>
+      <p>
+        When you send an invoice, it receives your client’s email address, the
+        email with the invoice link, the invoice PDF, and your business email
+        address, so that replies go to you.
       </p>
 
       <h2>Error monitoring</h2>
@@ -158,6 +168,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Sentry</strong>: error monitoring, stored in its EU region.
+        </li>
+        <li>
+          <strong>Resend</strong>: sends account and invoice emails, from its EU
+          region in Ireland.
         </li>
         <li>
           <strong>Google</strong>: only if you choose to sign in with Google.

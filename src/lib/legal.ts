@@ -11,4 +11,4 @@ export const operator = {
 }
 
 // Change it with the text of any of these pages.
-export const legalUpdated = 'December 20, 2026'
+export const legalUpdated = 'December 29, 2026'

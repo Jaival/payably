@@ -37,8 +37,8 @@ export default function TermsPage() {
           You must be old enough to make a binding contract where you live.
         </li>
         <li>
-          Give a correct email address. Payably does not send email yet, so we
-          cannot reset a forgotten password for you by email.
+          Give a correct email address that you can read. We send the links to
+          confirm it and to reset your password there.
         </li>
         <li>
           Keep your password safe. You are responsible for what happens in your
