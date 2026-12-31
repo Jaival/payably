@@ -40,6 +40,22 @@ export async function ensurePersonalOrganization(userId: string) {
   })
 }
 
+// The user's role in the organization, or undefined if they aren't a member.
+export const getMemberRole = cache(
+  async (userId: string, organizationId: string) => {
+    const [membership] = await db
+      .select({ role: member.role })
+      .from(member)
+      .where(
+        and(
+          eq(member.userId, userId),
+          eq(member.organizationId, organizationId),
+        ),
+      )
+    return membership?.role
+  },
+)
+
 // The organization the session is working in. Cached per request so the
 // layout and page can both ask for it.
 export const getActiveOrganization = cache(async (organizationId: string) => {

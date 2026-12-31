@@ -8,6 +8,7 @@ import {
   integer,
   uuid,
   index,
+  unique,
 } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
@@ -127,6 +128,12 @@ export const member = pgTable(
   (table) => [
     index('member_organizationId_idx').on(table.organizationId),
     index('member_userId_idx').on(table.userId),
+    // Not part of Better Auth's generated schema: add it back after running
+    // auth:generate.
+    unique('member_organization_id_user_id_unique').on(
+      table.organizationId,
+      table.userId,
+    ),
   ],
 )
 

@@ -17,6 +17,7 @@ import { ensurePersonalOrganization } from '@/lib/organization'
 import { waitUntil } from '@vercel/functions'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { nextCookies } from 'better-auth/next-js'
 import { oAuthProxy, organization } from 'better-auth/plugins'
 
@@ -72,10 +73,8 @@ export const auth = betterAuth({
       },
     },
   },
-  // Session reads come from a signed cookie for 5 minutes instead of the
-  // database on every render. Code that changes user fields outside Better
-  // Auth's endpoints must refresh it; see saveAppearance.
-  session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
+  // No session.cookieCache: every request reads the session from the
+  // database, so one that is signed out or revoked stops working at once.
   // Better Auth passes the error, if any, as an argument or under `error`.
   logger: {
     log: (level, message, ...args) => {
@@ -146,6 +145,15 @@ export const auth = betterAuth({
         },
       },
     },
+  },
+  hooks: {
+    // The app has no team features, so the organization plugin only provides
+    // the tables and the session's active organization. Its endpoints (invite,
+    // remove, switch, ...) stay closed until something needs them. ctx.path is
+    // the matched route, not the requested URL.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path.startsWith('/organization/')) throw new APIError('NOT_FOUND')
+    }),
   },
   plugins: [
     organization(),

@@ -187,10 +187,6 @@ export default function PrivacyPage() {
           Lasts 7 days, and is renewed while you use Payably.
         </li>
         <li>
-          <code>better-auth.session_data</code> (cookie): a copy of your session
-          that makes pages faster. Lasts 5 minutes.
-        </li>
-        <li>
           <code>better-auth.state</code> (cookie): protects sign-in with Google.
           Lasts 5 minutes.
         </li>

@@ -7,8 +7,8 @@ import {
   LOGO_MAX_BYTES,
 } from '@/lib/business-profile'
 import { emailEnabled } from '@/lib/email/send'
-import { upsertBusinessProfile } from '@/lib/organization'
-import { requireOrganizationId } from '@/lib/session'
+import { getMemberRole, upsertBusinessProfile } from '@/lib/organization'
+import { requireOrganizationId, requireSession } from '@/lib/session'
 import { put } from '@vercel/blob'
 import { refresh } from 'next/cache'
 import * as z from 'zod'
@@ -25,7 +25,17 @@ export async function saveBusinessProfile(
   _previous: BusinessProfileState,
   formData: FormData,
 ): Promise<BusinessProfileState> {
-  const organizationId = await requireOrganizationId()
+  const [{ user }, organizationId] = await Promise.all([
+    requireSession(),
+    requireOrganizationId(),
+  ])
+  const role = await getMemberRole(user.id, organizationId)
+  if (role !== 'owner' && role !== 'admin') {
+    return {
+      status: 'error',
+      message: 'Only an owner or admin can change the business profile.',
+    }
+  }
 
   const parsed = businessProfileSchema.safeParse({
     ...Object.fromEntries(

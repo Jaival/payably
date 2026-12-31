@@ -121,8 +121,6 @@ test('a Google profile photo shows in the sidebar', async ({ page }) => {
     route.fulfill({ path: 'src/app/apple-icon.png' }),
   )
   await seedUserImage(await signUp(page), photo)
-  // Drop the cached session, which still has no photo.
-  await page.context().clearCookies({ name: /session_data/ })
 
   await page.reload()
   await expect(page.locator(`img[src="${photo}"]`)).toBeVisible()
