@@ -1,12 +1,14 @@
 import type { BrowserOptions } from '@sentry/nextjs'
 
-// Removes what Sentry and the server logs must not get: the secret in public
-// invoice links, searches (they hold client names), and the values Drizzle prints when a query fails ("Failed
+// Removes what Sentry and the server logs must not get: the secrets in public
+// invoice links and in the links that set a password, searches (they hold
+// client names), and the values Drizzle prints when a query fails ("Failed
 // query: ...\nparams: ...", before the stack trace, if there is one).
 export function scrubText(text: string) {
   return text
     .replace(/\/i\/[\w-]+/g, '/i/[token]')
-    .replace(/([?&]q=)[^&#\s]*/g, '$1[removed]')
+    .replace(/\/reset-password\/[\w-]+/g, '/reset-password/[token]')
+    .replace(/([?&](?:q|token)=)[^&#\s]*/g, '$1[removed]')
     .replace(/\nparams: [\s\S]*?(?=\n {4}at |$)/g, '\nparams: [removed]')
 }
 
@@ -44,6 +46,7 @@ export const sentryPrivacy = {
   beforeBreadcrumb: (breadcrumb) =>
     breadcrumb.category === 'console' ? null : breadcrumb,
   beforeSend: (event) => scrub(event),
+  // Traces are sent as spans, so this covers the address of the request too.
   beforeSendSpan: (span) => scrub(span),
   beforeSendLog: (log) => scrub(log),
 } satisfies BrowserOptions

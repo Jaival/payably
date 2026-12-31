@@ -71,7 +71,12 @@ export function ClientForm({ id, client }: ClientFormProps) {
 
   return (
     <Card>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
+      <form
+        method="post"
+        onSubmit={onSubmit}
+        className="flex flex-col gap-6"
+        noValidate
+      >
         {id && <input type="hidden" name="id" value={id} />}
         <CardHeader>
           <CardTitle>{id ? 'Edit client' : 'New client'}</CardTitle>

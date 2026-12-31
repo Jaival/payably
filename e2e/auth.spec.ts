@@ -116,3 +116,22 @@ test('an invalid reset link offers a new one', async ({ page }) => {
   await page.getByRole('link', { name: 'Request a new link' }).click()
   await expect(page).toHaveURL('/forgot-password')
 })
+
+test.describe('before the page’s JavaScript runs', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('a submitted form keeps what was typed out of the address', async ({
+    page,
+  }) => {
+    await page.goto('/sign-in')
+    await page.getByLabel('Email').fill('ada@example.com')
+    await page.getByLabel('Password').fill(testPassword)
+    const [request] = await Promise.all([
+      page.waitForRequest((sent) => sent.isNavigationRequest()),
+      page.getByRole('button', { name: 'Sign in', exact: true }).click(),
+    ])
+    expect(request.method()).toBe('POST')
+    await expect(page).toHaveURL('/sign-in')
+    await expect(page.getByLabel('Password')).toBeVisible()
+  })
+})

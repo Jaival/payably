@@ -168,7 +168,7 @@ export function AuthForm({
             </div>
           </>
         )}
-        <form className="grid gap-4" onSubmit={onSubmit}>
+        <form method="post" className="grid gap-4" onSubmit={onSubmit}>
           {mode === 'sign-up' && (
             <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>

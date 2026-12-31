@@ -143,7 +143,12 @@ export function BusinessProfileForm({
 
   return (
     <Card>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
+      <form
+        method="post"
+        onSubmit={onSubmit}
+        className="flex flex-col gap-6"
+        noValidate
+      >
         <CardHeader>
           <CardTitle>Business profile</CardTitle>
           <CardDescription>

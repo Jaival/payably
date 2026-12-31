@@ -12,6 +12,15 @@ it('hides the secret in invoice links, keeping the rest of the URL', () => {
   expect(scrubText('/invoices/123')).toBe('/invoices/123')
 })
 
+it('hides the secret in password links, as a path and as a query', () => {
+  expect(scrubText(`/api/auth/reset-password/${token}?callbackURL=x`)).toBe(
+    '/api/auth/reset-password/[token]?callbackURL=x',
+  )
+  expect(scrubText(`/reset-password?new=&token=${token}#top`)).toBe(
+    '/reset-password?new=&token=[removed]#top',
+  )
+})
+
 it('hides searches, keeping the other filters', () => {
   expect(scrubText('/invoices?q=Lovelace+Ltd&status=paid')).toBe(
     '/invoices?q=[removed]&status=paid',
