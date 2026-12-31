@@ -146,6 +146,13 @@ it('tries once more when there is no answer, with the same key', async () => {
   expect(saveReminderResult).toHaveBeenCalledWith('org', 'claim-b', 'unknown')
 })
 
+it('says a reminder may have gone out when trying again reaches a limit', async () => {
+  candidates(candidate('a'))
+  results('unknown', 'rate_limited')
+  expect(await sendDueReminders()).toMatchObject({ failed: 0, unknown: 1 })
+  expect(saveReminderResult).toHaveBeenCalledWith('org', 'claim-a', 'unknown')
+})
+
 it('goes on after a refusal, but stops at a sending limit', async () => {
   candidates(...['a', 'b', 'c', 'd'].map((id) => candidate(id)))
   results('refused', 'rate_limited')

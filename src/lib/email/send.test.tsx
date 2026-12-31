@@ -1,3 +1,4 @@
+import { countEmail } from '@/lib/email/counts'
 import { log } from '@/lib/logger'
 import type { ErrorResponse } from 'resend'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -15,10 +16,12 @@ vi.mock('resend', () => ({
 vi.mock('@/env/server', () => ({
   env: { RESEND_API_KEY: 'test-key', EMAIL_FROM: 'Payably <test@example.com>' },
 }))
+vi.mock('@/lib/email/counts', () => ({ countEmail: vi.fn() }))
 vi.mock('@/lib/logger', () => ({ log: { error: vi.fn(), warn: vi.fn() } }))
 
 const email = {
   to: 'client@example.com',
+  sentAs: { type: 'reminder' } as const,
   subject: 'Invoice INV-0001 from Acme is overdue',
   react: <p>Hello</p>,
 }
@@ -36,6 +39,21 @@ const answer = (
 beforeEach(() => {
   send.mockReset()
   vi.mocked(log.error).mockReset()
+  vi.mocked(countEmail).mockReset().mockResolvedValue(true)
+})
+
+it('sends nothing, and makes no attachment, once a limit is reached', async () => {
+  vi.mocked(countEmail).mockResolvedValue(false)
+  const content = vi.fn()
+  expect(
+    await sendEmail({
+      ...email,
+      attachments: [{ filename: 'a.pdf', content }],
+    }),
+  ).toBe('rate_limited')
+  expect(countEmail).toHaveBeenCalledWith(email.to, email.sentAs)
+  expect(content).not.toHaveBeenCalled()
+  expect(send).not.toHaveBeenCalled()
 })
 
 it('passes the idempotency key on', async () => {

@@ -2,6 +2,7 @@
 export * from './auth'
 export * from './business'
 export * from './clients'
+export * from './email'
 export * from './invoices'
 export * from './payments'
 export * from './reminders'

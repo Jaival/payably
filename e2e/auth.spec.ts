@@ -6,6 +6,7 @@ import {
   test,
   testPassword,
 } from './fixtures'
+import { endEmailWait } from './seed'
 
 test('signed-out visitors are sent from the dashboard to sign-in', async ({
   page,
@@ -55,6 +56,7 @@ test('sign up, set a password from the email, sign out, and sign back in', async
 
 test('asks for another link before confirming', async ({ page }) => {
   const email = `e2e-${crypto.randomUUID()}@example.com`
+  await page.clock.install()
   await page.goto('/sign-up')
   await page.getByLabel('Name').fill('Grace Hopper')
   await page.getByLabel('Email').fill(email)
@@ -62,7 +64,12 @@ test('asks for another link before confirming', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Check your email' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Resend email' }).click()
+  const resend = page.getByRole('button', { name: 'Resend email' })
+  await expect(resend).toBeDisabled()
+  await linkFromEmail(email, /confirm your/i)
+  await endEmailWait()
+  await page.clock.runFor('01:10')
+  await resend.click()
   await expect(page.getByText('Sent another link')).toBeVisible()
 
   // The second email's link works.
@@ -71,6 +78,7 @@ test('asks for another link before confirming', async ({ page }) => {
 
 test('reset a forgotten password by email', async ({ page }) => {
   const email = await signUp(page)
+  await endEmailWait()
   const newPassword = 'battery-staple-horse'
   await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('menuitem', { name: 'Sign out' }).click()

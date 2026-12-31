@@ -84,8 +84,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           Invoices: line items, amounts, dates, notes and terms, a log of what
-          happened to each invoice, and the payments you record by hand with
-          their date, method and reference.
+          happened to each invoice with the addresses it was emailed to, and the
+          payments you record by hand with their date, method and reference.
         </li>
         <li>
           Each sent invoice has a private link. Anyone who has the link can see
@@ -99,14 +99,32 @@ export default function PrivacyPage() {
           system by IP address. Old counts are cleared as new requests come in.
         </li>
         <li>
+          To stop abuse of our email, we count the emails sent each day to an
+          address and from a business. The address is stored only as a hash.
+          Counts of past days are cleared as new emails go out.
+        </li>
+        <li>
           Our hosting and error monitoring services process technical data, such
           as your IP address. See the next section.
         </li>
       </ul>
       <p>
         Payably does not take online payments and does not hold card or bank
-        login details. It does not send email yet, so for now you share invoices
-        by link or as a PDF.
+        login details.
+      </p>
+
+      <h2>Email</h2>
+      <p>
+        We email you a link when you confirm your address or forget your
+        password. We also email your clients the invoices you send them, and
+        payment reminders if you turn those on.
+      </p>
+      <p>
+        We send these emails with Resend. It receives the address the email goes
+        to, and everything in the email. For an invoice, that is your business
+        name, the invoice number, amount, due date and private link, and the
+        invoice itself as a PDF. If you give a business email address, your
+        clients’ replies go there, not to us.
       </p>
 
       <h2>Error monitoring</h2>
@@ -131,7 +149,8 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>To provide Payably to you</strong> (contract, Art. 6(1)(b)):
-          account, business, client and invoice data, and sign-in records.
+          account, business, client and invoice data, sign-in records, and the
+          emails above.
         </li>
         <li>
           <strong>To keep Payably safe and working</strong> (legitimate
@@ -155,6 +174,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Neon</strong>: the database, in Frankfurt, Germany.
+        </li>
+        <li>
+          <strong>Resend</strong>: sends our email. It keeps each email, with
+          its PDF, for 30 days in the United States.
         </li>
         <li>
           <strong>Sentry</strong>: error monitoring, stored in its EU region.
@@ -222,7 +245,7 @@ export default function PrivacyPage() {
         <li>
           After that, copies remain for a short time: about 6 hours in the
           database’s restore history, about 1 day in our server logs, and 30
-          days in error monitoring.
+          days in error monitoring and for emails already sent.
         </li>
       </ul>
 

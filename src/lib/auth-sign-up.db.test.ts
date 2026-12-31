@@ -98,3 +98,38 @@ it('replaces the password of an account that was never confirmed', async () => {
   expect(await signInStatus(email, 'never-confirmed')).toBe(401)
   expect(await signInStatus(email, 'set-from-the-link')).toBe(200)
 })
+
+it('ends the other links once one of them sets the password', async () => {
+  const email = `${crypto.randomUUID()}@example.com`
+  await post('/sign-up/email', { name: 'Ada', email, password: 'x' })
+  await deleteAfterTests(email)
+  const first = await openLink()
+  links.length = 0
+  await post('/request-password-reset', {
+    email,
+    redirectTo: '/reset-password',
+  })
+  const second = await openLink()
+
+  const reset = async (token: string | null, newPassword: string) =>
+    (await post('/reset-password', { token, newPassword })).status
+  expect(await reset(second, 'set-from-the-second')).toBe(200)
+  expect(await reset(first, 'set-from-the-first')).toBe(400)
+  expect(await signInStatus(email, 'set-from-the-second')).toBe(200)
+})
+
+it('refuses a bad name the same way whether or not the account exists', async () => {
+  const [{ email }] = await db
+    .select({ email: user.email })
+    .from(user)
+    .where(eq(user.id, await createUser()))
+  for (const address of [email, `${crypto.randomUUID()}@example.com`]) {
+    const response = await post('/sign-up/email', {
+      name: 'You won: https://a.example',
+      email: address,
+      password: 'typed-at-sign-up',
+    })
+    expect(response.status).toBe(400)
+  }
+  expect(links).toEqual([])
+})

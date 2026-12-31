@@ -3,6 +3,19 @@ import * as z from 'zod'
 
 // Field rules shared by forms. Blank optional fields are stored as null.
 
+// A person's or business's name. Names end up in emails to other people, so
+// they are one line of text without web addresses. "Acme.com" is a name.
+export const displayName = (required: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, required)
+    .max(100, 'Keep it under 100 characters')
+    .refine(
+      (value) => !/[\p{Cc}\p{Zl}\p{Zp}]|:\/\/|www\./iu.test(value),
+      'Leave out web addresses and line breaks',
+    )
+
 export const optionalText = (max: number) =>
   z
     .string()

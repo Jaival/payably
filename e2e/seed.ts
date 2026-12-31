@@ -1,5 +1,12 @@
 import { db } from '@/db'
-import { account, invoice, member, payment, user } from '@/db/schema'
+import {
+  account,
+  emailCount,
+  invoice,
+  member,
+  payment,
+  user,
+} from '@/db/schema'
 import { createClient } from '@/lib/clients/queries'
 import { addDays, today } from '@/lib/dates'
 import {
@@ -7,7 +14,7 @@ import {
   markInvoiceSent,
   recordPayment,
 } from '@/lib/invoices/queries'
-import { eq, sql } from 'drizzle-orm'
+import { eq, like, sql } from 'drizzle-orm'
 
 // Sets up data for a test straight through the app's own queries, for tests
 // about what's shown rather than how it's entered: going through the forms
@@ -23,6 +30,15 @@ export async function businessOf(email: string) {
     .where(eq(user.email, email))
   if (!found) throw new Error(`No business for ${email}`)
   return found.organizationId
+}
+
+// Lets every address get its next account email at once, as if a minute had
+// passed since the last one.
+export async function endEmailWait() {
+  await db
+    .update(emailCount)
+    .set({ updatedAt: sql`${emailCount.updatedAt} - interval '2 minutes'` })
+    .where(like(emailCount.key, 'account:%'))
 }
 
 // The secret in a sent invoice's public link.

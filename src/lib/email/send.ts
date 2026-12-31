@@ -1,4 +1,5 @@
 import { env } from '@/env/server'
+import { countEmail, type SentAs } from '@/lib/email/counts'
 import { log } from '@/lib/logger'
 import { render } from '@react-email/components'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -13,11 +14,14 @@ const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null
 
 type Email = {
   to: string
+  // Decides which sending limits it counts towards.
+  sentAs: SentAs
   subject: string
   react: React.ReactElement
   // Where replies go instead of EMAIL_FROM, e.g. the business that billed.
   replyTo?: string
-  attachments?: { filename: string; content: Buffer }[]
+  // Made only once the email may be sent.
+  attachments?: { filename: string; content: () => Promise<Buffer> }[]
   // Resend accepts one email per key for 24 hours, so sending again with
   // the same key and content never delivers a second copy.
   idempotencyKey?: string
@@ -33,15 +37,27 @@ export type SendResult = 'sent' | 'refused' | 'rate_limited' | 'unknown'
 // Resolves to how it went. Failures are logged, never thrown.
 export async function sendEmail({
   to,
+  sentAs,
   subject,
   react,
   replyTo,
-  attachments,
+  attachments: attached = [],
   idempotencyKey,
 }: Email): Promise<SendResult> {
-  const [html, text] = await Promise.all([
+  if (!(await countEmail(to, sentAs))) {
+    log.warn('Email not sent: limit reached', { type: sentAs.type })
+    return 'rate_limited'
+  }
+
+  const [html, text, attachments] = await Promise.all([
     render(react),
     render(react, { plainText: true }),
+    Promise.all(
+      attached.map(async ({ filename, content }) => ({
+        filename,
+        content: await content(),
+      })),
+    ),
   ])
 
   if (env.EMAIL_OUTBOX_DIR) {
@@ -56,7 +72,7 @@ export async function sendEmail({
         replyTo,
         html,
         text,
-        attachments: attachments?.map(({ filename, content }) => ({
+        attachments: attachments.map(({ filename, content }) => ({
           filename,
           size: content.length,
         })),

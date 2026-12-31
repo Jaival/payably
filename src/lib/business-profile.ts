@@ -2,7 +2,12 @@ import { publicStyles } from '@/lib/appearance'
 import { isTimeZone } from '@/lib/dates'
 import { allowedReminderDays } from '@/lib/invoices/reminders'
 import { currencyCodes } from '@/lib/locale-data'
-import { address, optionalEmail, optionalText } from '@/lib/validation'
+import {
+  address,
+  displayName,
+  optionalEmail,
+  optionalText,
+} from '@/lib/validation'
 import * as z from 'zod'
 
 // Shared by the settings form (client) and its server action.
@@ -12,11 +17,7 @@ export const LOGO_MAX_BYTES = 512 * 1024
 export const LOGO_ACCEPT = 'image/png,image/jpeg'
 
 export const businessProfileSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Enter your business name')
-    .max(100, 'Keep it under 100 characters'),
+  name: displayName('Enter your business name'),
   email: optionalEmail,
   taxId: optionalText(50),
   ...address,

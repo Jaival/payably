@@ -7,6 +7,7 @@ import {
 import { formatDate } from '@/lib/dates'
 import type { getInvoice } from '@/lib/invoices/queries'
 import { partyLines } from '@/lib/invoices/party'
+import { loadLogo } from '@/lib/logo'
 import {
   formatMoney,
   formatQuantity,
@@ -30,6 +31,8 @@ type InvoicePdfProps = {
   invoice: NonNullable<Awaited<ReturnType<typeof getInvoice>>>
   // The business's public style; Clean unless it matches the owner's.
   appearance?: Appearance
+  // The business name is printed without one.
+  logo?: Awaited<ReturnType<typeof loadLogo>>
 }
 
 // Embedded for the Brutal style; Clean uses the PDF's built-in Helvetica.
@@ -72,7 +75,13 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   logo: { maxWidth: 120, maxHeight: 48, objectFit: 'contain' },
-  title: { fontSize: 24, fontFamily: 'Helvetica-Bold', color: colors.accent },
+  title: {
+    fontSize: 24,
+    fontFamily: 'Helvetica-Bold',
+    color: colors.accent,
+    // Its own: the page's is passed down in points, for the page's font size.
+    lineHeight: 1.2,
+  },
   number: { fontSize: 12, marginTop: 4, textAlign: 'right' },
   parties: { flexDirection: 'row', gap: 24, marginBottom: 32 },
   column: { flex: 1 },
@@ -161,6 +170,7 @@ type BrutalStyles = ReturnType<typeof brutalStyles>
 export function InvoicePdf({
   invoice,
   appearance = defaultAppearance,
+  logo,
 }: InvoicePdfProps) {
   const money = (minor: number) => formatMoney(minor, invoice.currency)
   const percent = (rate: number) => (rate ? `${formatRate(rate)}%` : '—')
@@ -185,9 +195,9 @@ export function InvoicePdf({
     >
       <Page size="A4" style={[styles.page, b?.page]}>
         <View style={styles.header}>
-          {business?.logoUrl ? (
+          {logo ? (
             // eslint-disable-next-line jsx-a11y/alt-text -- PDF images have no alt text
-            <Image src={business.logoUrl} style={styles.logo} />
+            <Image src={logo} style={styles.logo} />
           ) : (
             <Text style={[styles.bold, b?.heading]}>{business?.name}</Text>
           )}
@@ -296,11 +306,15 @@ export function InvoicePdf({
   )
 }
 
-// Called directly: renderToBuffer wants the <Document> element itself.
-export const renderInvoicePdf = (
+export async function renderInvoicePdf(
   invoice: InvoicePdfProps['invoice'],
   appearance?: Appearance,
-) => renderToBuffer(InvoicePdf({ invoice, appearance }))
+) {
+  const logoUrl = invoice.businessDetails?.logoUrl
+  const logo = logoUrl ? await loadLogo(logoUrl) : undefined
+  // Called directly: renderToBuffer wants the <Document> element itself.
+  return renderToBuffer(InvoicePdf({ invoice, appearance, logo }))
+}
 
 // The invoice's PDF as a download named after its number. Only sent
 // invoices have a number and the captured details the PDF prints.

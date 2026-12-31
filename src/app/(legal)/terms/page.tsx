@@ -22,8 +22,8 @@ export default function TermsPage() {
       <h2>What Payably is</h2>
       <p>
         Payably lets you keep a list of clients, write invoices, share them by
-        link or PDF, and record the payments you receive. You record payments by
-        hand. Payably does not move money.
+        email, link or PDF, and record the payments you receive. You record
+        payments by hand. Payably does not move money.
       </p>
       <p>
         Payably is free. It began as a learning project and is still being
@@ -37,8 +37,8 @@ export default function TermsPage() {
           You must be old enough to make a binding contract where you live.
         </li>
         <li>
-          Give a correct email address. Payably does not send email yet, so we
-          cannot reset a forgotten password for you by email.
+          Give a correct email address. We send a link there to confirm your
+          account, and to reset your password if you forget it.
         </li>
         <li>
           Keep your password safe. You are responsible for what happens in your
