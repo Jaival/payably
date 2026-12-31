@@ -93,9 +93,10 @@ tables, including the 15 applied migrations, matched production. The restore bra
    vercel git connect
    ```
 
-   Vercel detects Next.js and `bun.lock` and runs `bun install` on its own. `vercel.json` only pins
+   Vercel detects Next.js and `bun.lock` and runs `bun install` on its own. `vercel.json` pins
    functions to `fra1` (Frankfurt) so they run next to the database; keep the two regions together
-   or every query pays a cross-region round trip.
+   or every query pays a cross-region round trip. It also runs the migrations before each build and
+   schedules the [payment reminders](#payment-reminders).
 
 3. Environment variables: production needs `OPERATOR_ADDRESS` (see below). `NEXT_PUBLIC_APP_URL`
    falls back to the deployment URL (preview) or the production domain (production), so set it only
@@ -191,6 +192,26 @@ link is hidden, so an environment never ends up with accounts nobody can verify.
 
 E2E tests never call Resend. Playwright starts the server with `EMAIL_OUTBOX_DIR=.email-outbox`, which
 writes each email to a JSON file that the tests read.
+
+### Payment reminders
+
+A [Vercel schedule](https://vercel.com/docs/schedules) in `vercel.json` calls
+`/api/cron/reminders` each day at 09:00 in Berlin. On the Hobby plan the run can start up to 15
+minutes later. Vercel does not retry a failed run; the next one still sends reminders that are up to
+two days late.
+
+1. Add `CRON_SECRET` (at least 16 random characters) to Vercel **Production** only, and redeploy.
+   Vercel sends it with each run, and without it the job answers 401 and sends nothing:
+
+   ```bash
+   openssl rand -hex 32 # copy the output, then paste it at the prompt
+   vercel env add CRON_SECRET production
+   ```
+
+2. Check the runs under **Schedules** in the Vercel project. To stop reminders for everyone at once:
+   `vercel schedules disable payment-reminders`.
+
+Previews send no reminders: their schedules start inactive, and they have no `CRON_SECRET`.
 
 ### Sentry
 

@@ -8,6 +8,7 @@ Invoicing for freelancers: create invoices, send them to clients, and see who ow
 
 - **Invoices**: line items with tax and discounts, a currency per invoice, automatic numbering, drafts, duplicating and voiding
 - **Sending**: email with the PDF attached, or a private link your client can open, print and download without an account
+- **Payment reminders**: emails to clients on the days you pick, before and after the due date, until the invoice is paid
 - **Payments**: record full or partial payments by hand, with the balance and an activity log on each invoice
 - **Invoice list**: overdue first, with search, filters and sorting
 - **Dashboard**: outstanding, overdue and paid this month, per currency
@@ -16,7 +17,7 @@ Invoicing for freelancers: create invoices, send them to clients, and see who ow
 - **Appearance**: light and dark mode and three styles; public invoices and PDFs can match yours
 - **Account**: sign in with email or Google, download your data, delete your account
 
-Not built yet: online payments, payment reminders, recurring invoices and teams.
+Not built yet: online payments, recurring invoices and teams.
 
 ## Roadmap
 
