@@ -76,7 +76,7 @@ export async function sendInvoice(
   const number = await markInvoiceSent(organizationId, saved.id)
   if (!number) return { status: 'error', message: gone }
   const sent = await getInvoice(organizationId, saved.id)
-  const emailedTo = sent && (await emailInvoice(sent))
+  const { emailedTo } = sent ? await emailInvoice(sent) : {}
   if (emailedTo) await recordInvoiceEmailed(organizationId, saved.id, emailedTo)
   return { status: 'success', id: saved.id, number, emailedTo }
 }
@@ -103,11 +103,13 @@ export async function emailSentInvoice(
       message: 'Add an email address to this client first.',
     }
   }
-  const emailedTo = await emailInvoice(invoice, to)
+  const { emailedTo, limited } = await emailInvoice(invoice, to)
   if (!emailedTo) {
     return {
       status: 'error',
-      message: 'The email couldn’t be sent. Try again.',
+      message: limited
+        ? 'The email limit is reached. Share the invoice link, or try again tomorrow.'
+        : 'The email couldn’t be sent. Try again.',
     }
   }
   await recordInvoiceEmailed(organizationId, id, emailedTo)

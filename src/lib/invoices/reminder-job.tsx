@@ -13,8 +13,8 @@ import { reminderDue } from '@/lib/invoices/reminders'
 import { log } from '@/lib/logger'
 import { formatMoney } from '@/lib/money'
 
-// Resend's Free plan allows 100 emails a day, shared with sign-up and
-// password reset emails, which reminders must not use up.
+// Leaves some of the day's emails to clients for new invoices (see
+// emailLimits), which a run would otherwise use up.
 const MAX_PER_RUN = 50
 
 // Sends every business's reminders that are due, once each however often it
@@ -104,6 +104,7 @@ async function emailReminder(
   const dueOn = formatDate(dueDate)
   const email = {
     to,
+    sentAs: { type: 'reminder' } as const,
     subject: overdue
       ? `Invoice ${number} from ${business.name} is overdue`
       : `Reminder: invoice ${number} from ${business.name} is due ${dueOn}`,
@@ -125,6 +126,9 @@ async function emailReminder(
     ),
   }
   const result = await sendEmail(email)
+  if (result !== 'unknown') return result
   // Safe to try again at once: the key stops a second copy.
-  return result === 'unknown' ? sendEmail(email) : result
+  const retried = await sendEmail(email)
+  // A limit says nothing about the first try, which may have gone out.
+  return retried === 'rate_limited' ? 'unknown' : retried
 }

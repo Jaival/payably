@@ -107,6 +107,7 @@ export const auth = betterAuth({
       waitUntil(
         sendEmail({
           to: user.email,
+          sentAs: { type: 'account' },
           ...(user.emailVerified
             ? {
                 subject: 'Reset your Payably password',

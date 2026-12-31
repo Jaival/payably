@@ -2,11 +2,13 @@ import { db } from '@/db'
 import * as schema from '@/db/schema'
 import * as authSchema from '@/db/schema/auth'
 import type { ClientValues } from '@/lib/clients/schema'
+import { emailLimits } from '@/lib/email/limits'
 import type { BusinessProfileValues } from '@/lib/business-profile'
 import type { PaymentValues } from '@/lib/invoices/payments'
 import { today } from '@/lib/dates'
 import * as accounts from '@/lib/account'
 import * as clients from '@/lib/clients/queries'
+import * as emailCounts from '@/lib/email/counts'
 import * as invoices from '@/lib/invoices/queries'
 import * as reminders from '@/lib/invoices/reminder-queries'
 import * as organizations from '@/lib/organization'
@@ -55,8 +57,9 @@ const ownedThrough: Record<string, string> = {
   invoice_reminder: 'invoice',
 }
 
-// Tables that hold no business's data: Stripe's event IDs.
-const unowned = new Set(['stripe_event'])
+// Tables that hold no business's data: Stripe's event IDs, and how many
+// emails were sent today.
+const unowned = new Set(['stripe_event', 'email_count'])
 
 describe('schema', () => {
   // Better Auth's tables; membership decides who belongs to an organization.
@@ -536,8 +539,31 @@ const organizationProbes: Record<keyof typeof organizations, Probe> = {
   },
 }
 
+const emailCountProbes: Record<keyof typeof emailCounts, Probe> = {
+  async countEmail() {
+    // Mine has sent all it may on a day no real email is counted on, and
+    // theirs still can.
+    const day = '2102-01-01'
+    const send = (organizationId: string) =>
+      emailCounts.countEmail(
+        `${crypto.randomUUID()}@example.com`,
+        { type: 'invoice', organizationId },
+        new Date(day),
+      )
+    await db.insert(schema.emailCount).values({
+      key: `invoice-from:${mine.organizationId}`,
+      day,
+      count: emailLimits.invoicesPerBusiness,
+    })
+    expect(await send(mine.organizationId)).toBe(false)
+    expect(await send(theirs.organizationId)).toBe(true)
+    await db.delete(schema.emailCount).where(eq(schema.emailCount.day, day))
+  },
+}
+
 describe.each([
   ['@/lib/account', accounts, accountProbes],
+  ['@/lib/email/counts', emailCounts, emailCountProbes],
   ['@/lib/clients/queries', clients, clientProbes],
   ['@/lib/invoices/queries', invoices, invoiceProbes],
   ['@/lib/invoices/reminder-queries', reminders, reminderProbes],
