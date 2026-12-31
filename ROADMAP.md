@@ -178,10 +178,10 @@ Manual payments stay capped at the balance. Online payments can't be capped: the
 
 "Get paid faster" is the product's promise, so reminders come right after v1.0.
 
-- [ ] Daily Vercel Cron job that finds upcoming and overdue invoices (moves to pg-boss with the worker)
+- [x] Daily job, started by a Vercel schedule, that finds upcoming and overdue invoices (moves to pg-boss with the worker)
 - [x] A sent-reminders table, so a reminder is never sent twice
 - [x] Reminder rules per org (e.g. 3 days before, on due date, 7 days after)
-- [ ] Reminder email template + unsubscribe-safe footer
+- [x] Reminder email template, with no advertising, so it needs no unsubscribe link
 - [x] Reminder history on the invoice timeline
 
 **Done when** an overdue invoice sends its reminders on schedule, once each, and they show on the timeline.
@@ -192,7 +192,7 @@ See [02-docker-vps](docs/devops/02-docker-vps.md). Production stays on Vercel + 
 staging mirror. Move production only if the VPS is clearly better.
 
 - [x] Multi-stage Dockerfile (Next.js standalone output) + `docker-compose` for local dev
-- [ ] Separate worker process for pg-boss jobs; reminders move from Vercel Cron to pg-boss
+- [ ] Separate worker process for pg-boss jobs; reminders move from the Vercel schedule to pg-boss
 - [ ] VPS provisioning, reverse proxy with automatic TLS
 - [ ] GitHub Actions: build image → push to registry → deploy
 - [ ] Automated Postgres backups with a tested restore
