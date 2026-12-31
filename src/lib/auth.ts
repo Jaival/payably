@@ -152,6 +152,8 @@ export const auth = betterAuth({
         google: {
           clientId: env.GOOGLE_CLIENT_ID!,
           clientSecret: env.GOOGLE_CLIENT_SECRET!,
+          // Sign-in only goes through Google's own page.
+          disableIdTokenSignIn: true,
         },
       }
     : {},
@@ -175,7 +177,13 @@ export const auth = betterAuth({
     // remove, switch, ...) stay closed until something needs them. ctx.path is
     // the matched route, not the requested URL.
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path.startsWith('/organization/')) throw new APIError('NOT_FOUND')
+      if (
+        ctx.path.startsWith('/organization/') ||
+        // Not used either: forms that need the password send it along.
+        ctx.path === '/verify-password'
+      ) {
+        throw new APIError('NOT_FOUND')
+      }
       // Where the OAuth proxy signs people in on a preview. Production only
       // passes the Google profile on.
       if (

@@ -95,6 +95,14 @@ it('ends unused password links when the password changes', async () => {
   await db.delete(verification).where(eq(verification.value, otherId))
 })
 
+it('has no route that only checks a password', async () => {
+  const cookie = await signIn(await createUser())
+  const check = async (password: string) =>
+    (await call('/verify-password', cookie, 'POST', { password })).status
+  expect(await check(testPassword)).toBe(404)
+  expect(await check('not-the-password')).toBe(404)
+})
+
 it('deletes an account with a password only when it is given', async () => {
   const userId = await createUser()
   const cookie = await signIn(userId)
