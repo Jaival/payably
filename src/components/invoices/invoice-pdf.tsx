@@ -72,7 +72,13 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   logo: { maxWidth: 120, maxHeight: 48, objectFit: 'contain' },
-  title: { fontSize: 24, fontFamily: 'Helvetica-Bold', color: colors.accent },
+  title: {
+    fontSize: 24,
+    fontFamily: 'Helvetica-Bold',
+    color: colors.accent,
+    // Its own: the page's is passed down in points, for the page's font size.
+    lineHeight: 1.2,
+  },
   number: { fontSize: 12, marginTop: 4, textAlign: 'right' },
   parties: { flexDirection: 'row', gap: 24, marginBottom: 32 },
   column: { flex: 1 },
