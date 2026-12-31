@@ -37,7 +37,7 @@ GitHub ── PR ──▶ GitHub Actions (lint, typecheck, test, build, E2E)
    - Playwright job against the build
 7. [x] Run Drizzle migrations in a release step before the new build goes live (not at runtime)
 8. [x] Protect `main`: require CI to pass and use PRs only
-9. [ ] Add a custom domain (optional at this stage)
+9. [x] Add a custom domain (see [Production domain](#production-domain))
 10. [x] Connect Sentry (Phase 1) and add source map upload to the build
 
 ### Neon
@@ -98,9 +98,21 @@ tables, including the 15 applied migrations, matched production. The restore bra
    or every query pays a cross-region round trip. It also runs the migrations before each build and
    schedules the [payment reminders](#payment-reminders).
 
-3. Environment variables: production needs `OPERATOR_ADDRESS` (see below). `NEXT_PUBLIC_APP_URL`
-   falls back to the deployment URL (preview) or the production domain (production), so set it only
-   once a custom domain exists.
+3. Environment variables: production needs `OPERATOR_ADDRESS` (see below). Leave
+   `NEXT_PUBLIC_APP_URL` unset on Vercel. It falls back to the deployment URL (preview) or
+   `VERCEL_PROJECT_PRODUCTION_URL` (production), which Vercel sets to the shortest custom production
+   domain, so adding a domain needs no env change.
+
+### Production domain
+
+Production runs on `payably.jaivalsaija.dev`, a subdomain of a domain that lives in Vercel DNS.
+`payably.vercel.app` and `invoicely-roan.vercel.app` redirect to it with a 308, so links sent from
+the old URLs keep working.
+
+The zone has a wildcard `*` ALIAS to Vercel. Any record under `payably` (Resend's DKIM, SPF) stops
+the wildcard from matching `payably.jaivalsaija.dev` itself, so the subdomain has its own
+`CNAME payably → cname.vercel-dns-016.com`. Vercel warns ("Wildcard Domain Override") on each
+such record; with the CNAME in place, confirm.
 
 ### Operator address (legal pages)
 
@@ -182,10 +194,13 @@ link is hidden, so an environment never ends up with accounts nobody can verify.
 
 1. Create a Resend account and verify a sending domain you own (**Domains → Add domain**, then add
    the DNS records it shows). `onboarding@resend.dev` only delivers to your own address, and
-   `*.vercel.app` can't be verified.
-2. Create an API key with **Sending access** and add `RESEND_API_KEY` and
-   `EMAIL_FROM` (e.g. `Payably <hello@yourdomain.com>`) to Vercel **Production** and **Preview**.
-   Add them to `.env.local` if you want real emails locally.
+   `*.vercel.app` can't be verified. Production uses `payably.jaivalsaija.dev` in the Ireland
+   (`eu-west-1`) sending region; see [Production domain](#production-domain) for its DNS records.
+   Resend's DMARC record goes on the root `jaivalsaija.dev` and covers all its mail: add it only with
+   `p=none`, and only if the root has no `_dmarc` record yet.
+2. Create an API key with **Sending access** for that domain and add `RESEND_API_KEY` and
+   `EMAIL_FROM` (`Payably <invoices@payably.jaivalsaija.dev>`) to Vercel **Production** and
+   **Preview**. Add them to `.env.local` if you want real emails locally.
 3. Redeploy. From then on, new users choose their password from the emailed link, which also confirms
    the address. Existing unverified email/password users get that link the next time they sign in, and
    set a new password once.
