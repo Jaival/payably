@@ -1,4 +1,5 @@
 import { deleteAfterTests } from '@/test/organizations'
+import { generateKeyPairSync, sign } from 'node:crypto'
 import { afterEach, expect, it, vi } from 'vitest'
 
 const production = 'https://payably.example'
@@ -103,4 +104,41 @@ it('signs in with Google on a preview, through production', async () => {
   expect(done.headers.get('location')).toBe('/dashboard')
   expect(done.headers.getSetCookie().join()).toContain('session_token=')
   await deleteAfterTests(email)
+})
+
+it('does not sign in with a Google token sent to it directly', async () => {
+  const { post } = await deploy('production')
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+  })
+  vi.stubGlobal('fetch', async () =>
+    Response.json({
+      keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'key' }],
+    }),
+  )
+  const now = Math.floor(Date.now() / 1000)
+  const unsigned = [
+    { alg: 'RS256', kid: 'key' },
+    {
+      iss: 'https://accounts.google.com',
+      aud: 'google-client',
+      sub: 'ada',
+      email: 'ada@example.com',
+      email_verified: true,
+      name: 'Ada',
+      iat: now,
+      exp: now + 3600,
+    },
+  ]
+    .map((part) => Buffer.from(JSON.stringify(part)).toString('base64url'))
+    .join('.')
+  const signature = sign('sha256', Buffer.from(unsigned), privateKey)
+  const token = `${unsigned}.${signature.toString('base64url')}`
+
+  const response = await post('/api/auth/sign-in/social', {
+    provider: 'google',
+    idToken: { token },
+  })
+  expect(response.status).toBe(404)
+  expect(response.headers.getSetCookie()).toEqual([])
 })
