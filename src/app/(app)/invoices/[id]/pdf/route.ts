@@ -1,4 +1,5 @@
 import { invoicePdfResponse } from '@/components/invoices/invoice-pdf'
+import { countPdf, tooManyDownloads } from '@/lib/daily-limits'
 import { getInvoice } from '@/lib/invoices/queries'
 import { getPublicAppearance } from '@/lib/organization'
 import { requireOrganizationId } from '@/lib/session'
@@ -19,6 +20,7 @@ export async function GET(
   if (!invoice || invoice.status === 'draft' || !invoice.number) {
     return new Response('Not found', { status: 404 })
   }
+  if (!(await countPdf(organizationId))) return tooManyDownloads()
   // The same PDF the client gets, in the business's public style.
   return invoicePdfResponse(invoice, await getPublicAppearance(organizationId))
 }

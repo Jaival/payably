@@ -39,7 +39,14 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
-  headers: () => [{ source: '/:path*', headers: securityHeaders }],
+  headers: () => [
+    { source: '/:path*', headers: securityHeaders },
+    // Public invoices: the page says so too, but its PDF can't.
+    {
+      source: '/i/:path*',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    },
+  ],
   // Self-contained server in .next/standalone, for the Docker image.
   output: 'standalone',
   // Fonts the invoice PDF embeds, read from disk when it renders: for the

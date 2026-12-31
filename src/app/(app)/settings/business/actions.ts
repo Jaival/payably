@@ -2,6 +2,7 @@
 
 import { env } from '@/env/server'
 import { businessProfileSchema, LOGO_MAX_BYTES } from '@/lib/business-profile'
+import { countLogoUpload } from '@/lib/daily-limits'
 import { emailEnabled } from '@/lib/email/send'
 import { cleanLogo } from '@/lib/logo'
 import { getMemberRole, upsertBusinessProfile } from '@/lib/organization'
@@ -86,6 +87,9 @@ async function uploadLogo(
   }
   if (file.size > LOGO_MAX_BYTES) {
     return { error: 'Logos must be 512 KB or smaller.' }
+  }
+  if (!(await countLogoUpload(organizationId))) {
+    return { error: 'That’s a lot of logos for one day. Try again tomorrow.' }
   }
   const logo = await cleanLogo(new Uint8Array(await file.arrayBuffer()))
   if (!logo) {

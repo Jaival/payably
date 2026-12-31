@@ -1,5 +1,6 @@
 import { db } from '@/db'
-import { member } from '@/db/schema'
+import { dailyCount, member } from '@/db/schema'
+import { today } from '@/lib/dates'
 import { getActiveOrganization, getBusinessProfile } from '@/lib/organization'
 import { createOrganization, createUser } from '@/test/organizations'
 import { signIn } from '@/test/sessions'
@@ -21,12 +22,19 @@ vi.mock(import('@/env/server'), async (original) => ({
 
 // Saves the business as a user whose only organization is one they have the
 // role in.
-async function saveAs(role: string, logo?: Buffer) {
+async function saveAs(role: string, logo?: Buffer, uploadsToday = 0) {
   const userId = await createUser()
   const organizationId = await createOrganization('OLD')
   await db
     .insert(member)
     .values({ organizationId, userId, role, createdAt: new Date() })
+  if (uploadsToday) {
+    await db.insert(dailyCount).values({
+      key: `logo:${organizationId}`,
+      day: today('UTC'),
+      count: uploadsToday,
+    })
+  }
   const cookie = await signIn(userId)
   vi.mocked(headers).mockResolvedValue(new Headers({ cookie }) as never)
 
@@ -65,12 +73,24 @@ it('refuses a plain member', async () => {
   })
 })
 
-it('stores a smaller copy of the logo, and refuses one too large to open', async () => {
-  const logo = (width: number, height: number) =>
-    sharp({ create: { width, height, channels: 3, background: '#0b6b6b' } })
-      .png()
-      .toBuffer()
+const logo = (width: number, height: number) =>
+  sharp({ create: { width, height, channels: 3, background: '#0b6b6b' } })
+    .png()
+    .toBuffer()
 
+it('refuses another logo once the day’s limit is reached', async () => {
+  vi.mocked(put).mockClear()
+  expect(await saveAs('owner', await logo(200, 50), 20)).toMatchObject({
+    status: 'error',
+    name: 'Test business',
+  })
+  expect(put).not.toHaveBeenCalled()
+  expect(await saveAs('owner', undefined, 20)).toMatchObject({
+    status: 'success',
+  })
+})
+
+it('stores a smaller copy of the logo, and refuses one too large to open', async () => {
   expect(await saveAs('owner', await logo(4001, 4000))).toMatchObject({
     status: 'error',
     name: 'Test business',

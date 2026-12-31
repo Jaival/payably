@@ -1,7 +1,7 @@
 import { db } from '@/db'
 import {
   account,
-  emailCount,
+  dailyCount,
   invoice,
   member,
   payment,
@@ -36,9 +36,21 @@ export async function businessOf(email: string) {
 // passed since the last one.
 export async function endEmailWait() {
   await db
-    .update(emailCount)
-    .set({ updatedAt: sql`${emailCount.updatedAt} - interval '2 minutes'` })
-    .where(like(emailCount.key, 'account:%'))
+    .update(dailyCount)
+    .set({ updatedAt: sql`${dailyCount.updatedAt} - interval '2 minutes'` })
+    .where(like(dailyCount.key, 'account:%'))
+}
+
+// Uses up a daily limit (src/lib/daily-limits.ts), given its key.
+export async function useUpLimit(key: string) {
+  const count = 1_000_000
+  await db
+    .insert(dailyCount)
+    .values({ key, day: today('UTC'), count })
+    .onConflictDoUpdate({
+      target: [dailyCount.key, dailyCount.day],
+      set: { count },
+    })
 }
 
 // The secret in a sent invoice's public link.

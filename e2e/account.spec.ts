@@ -6,6 +6,7 @@ import {
   seedClient,
   seedGoogleOnly,
   seedInvoice,
+  useUpLimit,
 } from './seed'
 
 test('download your data, then delete the account and everything in it', async ({
@@ -29,6 +30,10 @@ test('download your data, then delete the account and everything in it', async (
   expect(data.account.email).toBe(email)
   expect(data.clients).toMatchObject([{ name: 'Lovelace Ltd' }])
   expect(data.invoices).toMatchObject([{ id: invoiceId, total: 5000 }])
+  await useUpLimit(`export:${organizationId}`)
+  expect((await page.request.get('/settings/profile/export')).status()).toBe(
+    429,
+  )
 
   await page.getByRole('button', { name: 'Delete account' }).click()
   const dialog = page.getByRole('alertdialog')
