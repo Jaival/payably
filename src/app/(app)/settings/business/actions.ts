@@ -1,12 +1,9 @@
 'use server'
 
 import { env } from '@/env/server'
-import {
-  businessProfileSchema,
-  detectLogoType,
-  LOGO_MAX_BYTES,
-} from '@/lib/business-profile'
+import { businessProfileSchema, LOGO_MAX_BYTES } from '@/lib/business-profile'
 import { emailEnabled } from '@/lib/email/send'
+import { cleanLogo } from '@/lib/logo'
 import { getMemberRole, upsertBusinessProfile } from '@/lib/organization'
 import { requireOrganizationId, requireSession } from '@/lib/session'
 import { put } from '@vercel/blob'
@@ -90,20 +87,18 @@ async function uploadLogo(
   if (file.size > LOGO_MAX_BYTES) {
     return { error: 'Logos must be 512 KB or smaller.' }
   }
-  const type = detectLogoType(
-    new Uint8Array(await file.slice(0, 8).arrayBuffer()),
-  )
-  if (!type) {
-    return { error: 'Upload a PNG or JPEG image.' }
+  const logo = await cleanLogo(new Uint8Array(await file.arrayBuffer()))
+  if (!logo) {
+    return { error: 'Upload a PNG or JPEG of up to 16 megapixels.' }
   }
 
   const blob = await put(
-    `logos/${organizationId}/logo.${type.extension}`,
-    file,
+    `logos/${organizationId}/logo.${logo.extension}`,
+    logo.data,
     {
       access: 'public',
       addRandomSuffix: true,
-      contentType: type.contentType,
+      contentType: logo.contentType,
     },
   )
   return { url: blob.url }

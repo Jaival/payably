@@ -1,5 +1,6 @@
 import { InvoicePdf } from '@/components/invoices/invoice-pdf'
 import { renderToBuffer } from '@react-pdf/renderer'
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
 const party = {
@@ -42,6 +43,18 @@ describe('InvoicePdf', () => {
   it('renders a PDF document', async () => {
     const pdf = await renderToBuffer(InvoicePdf({ invoice }))
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+  })
+
+  it('embeds the logo', async () => {
+    const data = await sharp({
+      create: { width: 40, height: 20, channels: 3, background: '#0b6b6b' },
+    })
+      .png()
+      .toBuffer()
+    const pdf = await renderToBuffer(
+      InvoicePdf({ invoice, logo: { data, format: 'png' } }),
+    )
+    expect(pdf.toString('latin1')).toContain('/Subtype /Image')
   })
 
   it('embeds the Brutal fonts in the Brutal style', async () => {
