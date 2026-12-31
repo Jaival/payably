@@ -127,8 +127,17 @@ bills through Vercel instead; the two cannot coexist on one project.)
    branches) using the `dev` branch's pooled and direct connection strings.
 
 Previews and local development share `dev`, and each preview build runs pending migrations on it.
-If an abandoned PR leaves a migration behind, reset `dev` from its parent
-(**Branches → dev → Reset from parent**) and re-run `bun run db:migrate` and `bun run db:seed`.
+If an abandoned PR leaves a migration behind, empty `dev` and build it again. In Neon's SQL editor,
+**select the `dev` branch first**, then run:
+
+```sql
+drop schema public cascade;
+drop schema if exists drizzle cascade;
+create schema public;
+```
+
+Then run `bun run db:migrate` and `bun run db:seed` with the `dev` connection strings. Don't use
+**Reset from parent**: it copies production, with its users and their clients, to every preview.
 
 ### Auth secrets and Google sign-in
 

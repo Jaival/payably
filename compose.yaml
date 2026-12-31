@@ -40,7 +40,8 @@ services:
       DATABASE_URL: *db-url
       DATABASE_URL_UNPOOLED: *db-url
     ports:
-      - '3000:3000'
+      # Only this machine: see README before you open it to others.
+      - '127.0.0.1:3000:3000'
     depends_on:
       migrate:
         condition: service_completed_successfully
