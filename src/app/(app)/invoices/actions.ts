@@ -108,7 +108,7 @@ export async function emailSentInvoice(
     return {
       status: 'error',
       message: limited
-        ? 'The email limit is reached. Share the invoice link, or try again tomorrow.'
+        ? 'The email limit is reached. Share the invoice link, or try again later.'
         : 'The email couldn’t be sent. Try again.',
     }
   }
