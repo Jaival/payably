@@ -18,8 +18,10 @@ import { waitUntil } from '@vercel/functions'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { generateRandomString } from 'better-auth/crypto'
 import { nextCookies } from 'better-auth/next-js'
 import { oAuthProxy, organization } from 'better-auth/plugins'
+import { eq } from 'drizzle-orm'
 
 // Preview deployments get a new URL each time, which Google won't accept as a
 // redirect URI. On Vercel, the OAuth proxy sends previews through the
@@ -103,26 +105,34 @@ export const auth = betterAuth({
       waitUntil(
         sendEmail({
           to: user.email,
-          subject: 'Reset your Payably password',
-          react: ResetPasswordEmail({ name: user.name, url }),
+          ...(user.emailVerified
+            ? {
+                subject: 'Reset your Payably password',
+                react: ResetPasswordEmail({ name: user.name, url }),
+              }
+            : {
+                subject: 'Confirm your email for Payably',
+                react: VerifyEmail({ name: user.name, url }),
+              }),
         }),
       )
+    },
+    // Only the emailed link gets here, so it confirms the address too.
+    onPasswordReset: async ({ user }) => {
+      await db
+        .update(schema.user)
+        .set({ emailVerified: true })
+        .where(eq(schema.user.id, user.id))
     },
   },
   emailVerification: {
     sendOnSignUp: emailEnabled,
     // Signing in unverified sends a fresh link.
     sendOnSignIn: emailEnabled,
-    autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => {
-      waitUntil(
-        sendEmail({
-          to: user.email,
-          subject: 'Confirm your email for Payably',
-          react: VerifyEmail({ name: user.name, url }),
-        }),
-      )
-    },
+    // Confirming an email and choosing the password are one step, so the
+    // password always comes from whoever reads the inbox. Better Auth's own
+    // link confirms the email and keeps the password, so it is never sent.
+    sendVerificationEmail: ({ user }) => sendSetPasswordLink(user.email),
   },
   socialProviders: googleEnabled
     ? {
@@ -153,6 +163,14 @@ export const auth = betterAuth({
     // the matched route, not the requested URL.
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path.startsWith('/organization/')) throw new APIError('NOT_FOUND')
+      // The emailed link sets the password. Until then nobody knows it.
+      if (emailEnabled && ctx.path === '/sign-up/email') {
+        return {
+          context: {
+            body: { ...ctx.body, password: generateRandomString(32) },
+          },
+        }
+      }
     }),
   },
   plugins: [
@@ -164,6 +182,13 @@ export const auth = betterAuth({
     nextCookies(),
   ],
 })
+
+// Goes out through sendResetPassword above.
+async function sendSetPasswordLink(email: string): Promise<void> {
+  await auth.api.requestPasswordReset({
+    body: { email, redirectTo: '/reset-password?new' },
+  })
+}
 
 export { emailEnabled }
 

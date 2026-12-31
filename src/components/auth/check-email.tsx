@@ -18,25 +18,16 @@ import { toast } from 'sonner'
 type CheckEmailProps = {
   email: string
   description: string
-  // Where the verification link signs the user in to. Omit for emails that
-  // aren't verification links (e.g. password reset).
-  callbackURL?: string
+  // Offers another link to confirm the email. Not for password resets.
+  canResend?: boolean
 }
 
-export function CheckEmail({
-  email,
-  description,
-  callbackURL,
-}: CheckEmailProps) {
+export function CheckEmail({ email, description, canResend }: CheckEmailProps) {
   const [pending, setPending] = useState(false)
 
   async function resend() {
-    if (!callbackURL) return
     setPending(true)
-    const { error } = await authClient.sendVerificationEmail({
-      email,
-      callbackURL,
-    })
+    const { error } = await authClient.sendVerificationEmail({ email })
     setPending(false)
     if (error) {
       toast.error(error.message ?? 'Could not send the email. Try again.')
@@ -64,7 +55,7 @@ export function CheckEmail({
         >
           Back to sign in
         </Link>
-        {callbackURL && (
+        {canResend && (
           <Button variant="outline" disabled={pending} onClick={resend}>
             {pending && <Loader2 className="animate-spin" />}
             Resend email

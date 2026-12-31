@@ -6,7 +6,7 @@ import {
   organization,
   user,
 } from '@/db/schema'
-import { inArray } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { afterAll } from 'vitest'
 
@@ -55,6 +55,15 @@ export async function createClient(organizationId: string) {
     .values({ organizationId, name: 'Test client' })
     .returning({ id: client.id })
   return created.id
+}
+
+// Deletes a user the test signed up itself, with their organization, too.
+export async function deleteAfterTests(email: string) {
+  const [{ id }] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, email))
+  users.push(id)
 }
 
 export async function createUser(name = 'Test user') {

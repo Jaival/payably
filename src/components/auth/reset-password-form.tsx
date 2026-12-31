@@ -15,7 +15,13 @@ import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-export function ResetPasswordForm({ token }: { token: string }) {
+type ResetPasswordFormProps = {
+  token: string
+  // Finishing a sign-up rather than replacing a forgotten password.
+  isNew: boolean
+}
+
+export function ResetPasswordForm({ token, isNew }: ResetPasswordFormProps) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string>()
@@ -45,9 +51,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-xl">
-          <h1>Choose a new password</h1>
+          <h1>{isNew ? 'Set your password' : 'Choose a new password'}</h1>
         </CardTitle>
-        <CardDescription>This signs you out everywhere else.</CardDescription>
+        <CardDescription>
+          {isNew
+            ? 'This confirms your email. Then sign in to start.'
+            : 'This signs you out everywhere else.'}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form className="grid gap-4" onSubmit={onSubmit}>
@@ -69,7 +79,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           )}
           <Button type="submit" disabled={pending}>
             {pending && <Loader2 className="animate-spin" />}
-            Reset password
+            {isNew ? 'Set password' : 'Reset password'}
           </Button>
         </form>
       </CardContent>

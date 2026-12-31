@@ -58,7 +58,7 @@ export function AuthForm({
   const router = useRouter()
   const [pending, setPending] = useState<'email' | 'google' | null>(null)
   const [error, setError] = useState(initialError)
-  // Set once a verification link has been emailed to this address.
+  // Set once a link to confirm the email has been sent to this address.
   const [verifyEmail, setVerifyEmail] = useState<{
     email: string
     reason: 'sign-up' | 'unverified'
@@ -69,24 +69,19 @@ export function AuthForm({
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const email = String(form.get('email'))
-    const password = String(form.get('password'))
+    // Empty when signing up with email on: the emailed link sets the password.
+    const password = String(form.get('password') ?? '')
 
     setPending('email')
     setError(undefined)
-    // callbackURL is where the emailed verification link lands.
     const { data, error } =
       mode === 'sign-up'
         ? await authClient.signUp.email({
             name: String(form.get('name')),
             email,
             password,
-            callbackURL: AFTER_AUTH_URL,
           })
-        : await authClient.signIn.email({
-            email,
-            password,
-            callbackURL: AFTER_AUTH_URL,
-          })
+        : await authClient.signIn.email({ email, password })
 
     if (error?.code === 'EMAIL_NOT_VERIFIED') {
       setVerifyEmail({ email, reason: 'unverified' })
@@ -129,10 +124,10 @@ export function AuthForm({
         email={verifyEmail.email}
         description={
           verifyEmail.reason === 'sign-up'
-            ? 'Open the link we sent to finish creating your account.'
-            : 'Confirm your email before signing in. We sent you a new link.'
+            ? 'Open the link we sent to set your password and finish creating your account.'
+            : 'Confirm your email before signing in. We sent you a link to set your password.'
         }
-        callbackURL={AFTER_AUTH_URL}
+        canResend
       />
     )
   }
@@ -190,29 +185,31 @@ export function AuthForm({
               required
             />
           </div>
-          <div className="grid gap-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
-              {mode === 'sign-in' && emailEnabled && (
-                <Link
-                  href="/forgot-password"
-                  className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              )}
+          {(mode === 'sign-in' || !emailEnabled) && (
+            <div className="grid gap-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                {mode === 'sign-in' && emailEnabled && (
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete={
+                  mode === 'sign-up' ? 'new-password' : 'current-password'
+                }
+                minLength={mode === 'sign-up' ? 8 : undefined}
+                required
+              />
             </div>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete={
-                mode === 'sign-up' ? 'new-password' : 'current-password'
-              }
-              minLength={mode === 'sign-up' ? 8 : undefined}
-              required
-            />
-          </div>
+          )}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}

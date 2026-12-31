@@ -42,20 +42,31 @@ export function randomAddress() {
 
 export const testPassword = 'correct-horse-battery'
 
-// Signs up a fresh user through the UI, confirms the emailed link, and
-// lands on the dashboard.
+// Follows the link that finishes a sign-up, sets the password and signs in.
+export async function setPassword(page: Page, email: string, link: string) {
+  await page.goto(link)
+  await expect(page).toHaveURL(/\/reset-password\?new=&token=/)
+  await page.getByLabel('New password').fill(testPassword)
+  await page.getByRole('button', { name: 'Set password' }).click()
+  await expect(page).toHaveURL('/sign-in?reset=success')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(testPassword)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL('/dashboard')
+}
+
+// Signs up a fresh user through the UI, sets a password from the emailed
+// link, and lands on the dashboard.
 export async function signUp(page: Page, name = 'Grace Hopper') {
   const email = `e2e-${crypto.randomUUID()}@example.com`
   await page.goto('/sign-up')
   await page.getByLabel('Name').fill(name)
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(testPassword)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(
     page.getByRole('heading', { name: 'Check your email' }),
   ).toBeVisible()
 
-  await page.goto(await linkFromEmail(email, /confirm your email/i))
-  await expect(page).toHaveURL('/dashboard')
+  await setPassword(page, email, await linkFromEmail(email, /confirm your/i))
   return email
 }

@@ -175,8 +175,9 @@ link is hidden, so an environment never ends up with accounts nobody can verify.
 2. Create an API key with **Sending access** and add `RESEND_API_KEY` and
    `EMAIL_FROM` (e.g. `Payably <hello@yourdomain.com>`) to Vercel **Production** and **Preview**.
    Add them to `.env.local` if you want real emails locally.
-3. Redeploy. From then on, existing unverified email/password users get a fresh link the next time
-   they sign in.
+3. Redeploy. From then on, new users choose their password from the emailed link, which also confirms
+   the address. Existing unverified email/password users get that link the next time they sign in, and
+   set a new password once.
 
 E2E tests never call Resend. Playwright starts the server with `EMAIL_OUTBOX_DIR=.email-outbox`, which
 writes each email to a JSON file that the tests read.
