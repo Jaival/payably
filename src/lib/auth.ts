@@ -14,6 +14,7 @@ import {
 import { emailEnabled, sendEmail } from '@/lib/email/send'
 import { log } from '@/lib/logger'
 import { ensurePersonalOrganization } from '@/lib/organization'
+import { displayName } from '@/lib/validation'
 import { waitUntil } from '@vercel/functions'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
@@ -21,7 +22,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { generateRandomString } from 'better-auth/crypto'
 import { nextCookies } from 'better-auth/next-js'
 import { oAuthProxy, organization } from 'better-auth/plugins'
-import { eq } from 'drizzle-orm'
+import { and, eq, like } from 'drizzle-orm'
 
 // Preview deployments get a new URL each time, which Google won't accept as a
 // redirect URI. On Vercel, the OAuth proxy sends previews through the
@@ -109,11 +110,11 @@ export const auth = betterAuth({
           ...(user.emailVerified
             ? {
                 subject: 'Reset your Payably password',
-                react: ResetPasswordEmail({ name: user.name, url }),
+                react: ResetPasswordEmail({ url }),
               }
             : {
                 subject: 'Confirm your email for Payably',
-                react: VerifyEmail({ name: user.name, url }),
+                react: VerifyEmail({ url }),
               }),
         }),
       )
@@ -124,6 +125,7 @@ export const auth = betterAuth({
         .update(schema.user)
         .set({ emailVerified: true })
         .where(eq(schema.user.id, user.id))
+      await deletePasswordLinks(user.id)
     },
   },
   emailVerification: {
@@ -173,14 +175,37 @@ export const auth = betterAuth({
       ) {
         throw new APIError('NOT_FOUND')
       }
-      // The emailed link sets the password. Until then nobody knows it.
-      if (emailEnabled && ctx.path === '/sign-up/email') {
+      const signUp = ctx.path === '/sign-up/email'
+      // Better Auth takes any name. Checked before it looks the email up, so
+      // the answer doesn't show whether the account exists.
+      if (
+        signUp ||
+        (ctx.path === '/update-user' && ctx.body?.name !== undefined)
+      ) {
+        const name = displayName('Enter your name').safeParse(ctx.body?.name)
+        if (!name.success) {
+          throw new APIError('BAD_REQUEST', {
+            message: `Name: ${name.error.issues[0].message}`,
+          })
+        }
         return {
           context: {
-            body: { ...ctx.body, password: generateRandomString(32) },
+            body: {
+              ...ctx.body,
+              name: name.data,
+              // The emailed link sets the password. Until then nobody knows it.
+              ...(signUp &&
+                emailEnabled && { password: generateRandomString(32) }),
+            },
           },
         }
       }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/change-password') return
+      // Has the user only if the password was changed.
+      const { user } = ctx.context.returned as { user?: { id: string } }
+      if (user) await deletePasswordLinks(user.id)
     }),
   },
   plugins: [
@@ -198,6 +223,18 @@ async function sendSetPasswordLink(email: string): Promise<void> {
   await auth.api.requestPasswordReset({
     body: { email, redirectTo: '/reset-password?new' },
   })
+}
+
+// Once the password is set or changed, no link sent earlier may replace it.
+async function deletePasswordLinks(userId: string) {
+  await db
+    .delete(schema.verification)
+    .where(
+      and(
+        eq(schema.verification.value, userId),
+        like(schema.verification.identifier, 'reset-password:%'),
+      ),
+    )
 }
 
 export { emailEnabled }

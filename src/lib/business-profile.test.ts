@@ -75,10 +75,16 @@ describe('businessProfileSchema', () => {
     expect(days(['soon']).success).toBe(false)
   })
 
-  it('requires a business name', () => {
-    expect(
-      businessProfileSchema.safeParse({ ...valid, name: '  ' }).success,
-    ).toBe(false)
+  it('requires a business name, on one line and without web addresses', () => {
+    const accepts = (name: string) =>
+      businessProfileSchema.safeParse({ ...valid, name }).success
+    expect(accepts('Müller & Söhne GmbH')).toBe(true)
+    expect(accepts('Acme.com')).toBe(true)
+    expect(accepts('  ')).toBe(false)
+    expect(accepts('a'.repeat(101))).toBe(false)
+    expect(accepts('Acme\nPay here')).toBe(false)
+    expect(accepts('Acme https://example.com')).toBe(false)
+    expect(accepts('Acme WWW.example.com')).toBe(false)
   })
 })
 
