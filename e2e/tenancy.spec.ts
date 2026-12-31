@@ -3,8 +3,8 @@ import { expect, randomAddress, signUp, test } from './fixtures'
 
 // Every page and action works in the session's active organization (see
 // src/lib/session.ts). The auth API's organization endpoints take an
-// organization id from the request, so they must refuse one the user isn't
-// a member of, and the active organization must not be settable directly.
+// organization id from the request; they are closed (see src/lib/auth.ts),
+// and the active organization must not be settable directly.
 test('users can’t switch into or change another business', async ({
   page,
   browser,
@@ -53,8 +53,7 @@ test('users can’t switch into or change another business', async ({
     expect(response.status(), attempt).toBeLessThan(500)
   }
 
-  // Better Auth clears the active organization when asked about one the
-  // user doesn't belong to. They carry on in their own.
+  // They carry on in their own.
   const session = await other.request.get('/api/auth/get-session')
   expect((await session.json()).session.activeOrganizationId).not.toBe(
     organizationId,
@@ -66,15 +65,8 @@ test('users can’t switch into or change another business', async ({
   await expect(other.getByText('No clients yet')).toBeVisible()
 
   // The owner's business is untouched.
-  const business = await owner.request.get(
-    '/api/auth/organization/get-full-organization',
-  )
-  expect(await business.json()).toMatchObject({
-    id: organizationId,
-    name: 'Owner',
-    members: [expect.objectContaining({ role: 'owner' })],
-    invitations: [],
-  })
+  await owner.goto('/settings/business')
+  await expect(owner.getByLabel('Business name')).toHaveValue('Owner')
   await context.close()
 })
 

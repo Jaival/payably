@@ -17,8 +17,11 @@ import { ensurePersonalOrganization } from '@/lib/organization'
 import { waitUntil } from '@vercel/functions'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { generateRandomString } from 'better-auth/crypto'
 import { nextCookies } from 'better-auth/next-js'
 import { oAuthProxy, organization } from 'better-auth/plugins'
+import { eq } from 'drizzle-orm'
 
 // Preview deployments get a new URL each time, which Google won't accept as a
 // redirect URI. On Vercel, the OAuth proxy sends previews through the
@@ -27,6 +30,7 @@ const productionURL = env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   : undefined
 const useOAuthProxy = !!(env.VERCEL && productionURL && env.OAUTH_PROXY_SECRET)
+const isProduction = env.VERCEL_ENV === 'production'
 
 export const googleEnabled = !!(
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
@@ -72,10 +76,8 @@ export const auth = betterAuth({
       },
     },
   },
-  // Session reads come from a signed cookie for 5 minutes instead of the
-  // database on every render. Code that changes user fields outside Better
-  // Auth's endpoints must refresh it; see saveAppearance.
-  session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
+  // No session.cookieCache: every request reads the session from the
+  // database, so one that is signed out or revoked stops working at once.
   // Better Auth passes the error, if any, as an argument or under `error`.
   logger: {
     log: (level, message, ...args) => {
@@ -85,14 +87,14 @@ export const auth = betterAuth({
       log[level](message, { source: 'better-auth', ...(error && { error }) })
     },
   },
-  // Production plus every branch and deployment URL of this project. The
-  // `-jaival-projects` scope suffix keeps other Vercel accounts' apps out.
-  // Production must trust previews for the OAuth proxy round trip.
-  trustedOrigins: env.VERCEL
-    ? [productionURL, 'https://payably-*-jaival-projects.vercel.app'].filter(
-        (origin) => origin !== undefined,
-      )
-    : [],
+  // Each deployment trusts only its own addresses. Production needs no preview
+  // here: the OAuth proxy returns to the address in its encrypted state.
+  trustedOrigins: (isProduction
+    ? [env.VERCEL_PROJECT_PRODUCTION_URL]
+    : [env.VERCEL_URL, env.VERCEL_BRANCH_URL]
+  )
+    .filter((host) => host !== undefined)
+    .map((host) => `https://${host}`),
   emailAndPassword: {
     enabled: true,
     // Only once emails can be delivered; otherwise nobody could sign up.
@@ -104,26 +106,34 @@ export const auth = betterAuth({
       waitUntil(
         sendEmail({
           to: user.email,
-          subject: 'Reset your Payably password',
-          react: ResetPasswordEmail({ name: user.name, url }),
+          ...(user.emailVerified
+            ? {
+                subject: 'Reset your Payably password',
+                react: ResetPasswordEmail({ name: user.name, url }),
+              }
+            : {
+                subject: 'Confirm your email for Payably',
+                react: VerifyEmail({ name: user.name, url }),
+              }),
         }),
       )
+    },
+    // Only the emailed link gets here, so it confirms the address too.
+    onPasswordReset: async ({ user }) => {
+      await db
+        .update(schema.user)
+        .set({ emailVerified: true })
+        .where(eq(schema.user.id, user.id))
     },
   },
   emailVerification: {
     sendOnSignUp: emailEnabled,
     // Signing in unverified sends a fresh link.
     sendOnSignIn: emailEnabled,
-    autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => {
-      waitUntil(
-        sendEmail({
-          to: user.email,
-          subject: 'Confirm your email for Payably',
-          react: VerifyEmail({ name: user.name, url }),
-        }),
-      )
-    },
+    // Confirming an email and choosing the password are one step, so the
+    // password always comes from whoever reads the inbox. Better Auth's own
+    // link confirms the email and keeps the password, so it is never sent.
+    sendVerificationEmail: ({ user }) => sendSetPasswordLink(user.email),
   },
   socialProviders: googleEnabled
     ? {
@@ -147,6 +157,32 @@ export const auth = betterAuth({
       },
     },
   },
+  hooks: {
+    // The app has no team features, so the organization plugin only provides
+    // the tables and the session's active organization. Its endpoints (invite,
+    // remove, switch, ...) stay closed until something needs them. ctx.path is
+    // the matched route, not the requested URL.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path.startsWith('/organization/')) throw new APIError('NOT_FOUND')
+      // Where the OAuth proxy signs people in on a preview. Production only
+      // passes the Google profile on.
+      if (
+        isProduction &&
+        (ctx.path === '/callback/:id/oauth-proxy' ||
+          ctx.path === '/oauth-proxy-callback')
+      ) {
+        throw new APIError('NOT_FOUND')
+      }
+      // The emailed link sets the password. Until then nobody knows it.
+      if (emailEnabled && ctx.path === '/sign-up/email') {
+        return {
+          context: {
+            body: { ...ctx.body, password: generateRandomString(32) },
+          },
+        }
+      }
+    }),
+  },
   plugins: [
     organization(),
     ...(useOAuthProxy
@@ -156,6 +192,13 @@ export const auth = betterAuth({
     nextCookies(),
   ],
 })
+
+// Goes out through sendResetPassword above.
+async function sendSetPasswordLink(email: string): Promise<void> {
+  await auth.api.requestPasswordReset({
+    body: { email, redirectTo: '/reset-password?new' },
+  })
+}
 
 export { emailEnabled }
 

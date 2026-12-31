@@ -145,7 +145,8 @@ If an abandoned PR leaves a migration behind, reset `dev` from its parent
 Google only accepts exact redirect URIs, and every preview has a new URL. On Vercel, Better Auth's
 OAuth proxy plugin sends a preview's Google sign-in through the production callback. Production
 encrypts the Google profile with `OAUTH_PROXY_SECRET` and redirects back to the preview, which
-creates the user and session in its own (`dev`) database. Production writes nothing. Local
+creates the user and session in its own (`dev`) database. Production writes nothing. Each deployment
+trusts only its own addresses, so open a preview at its deployment or branch URL. Local
 development uses its own redirect URI and skips the proxy.
 
 ### Logo storage (Vercel Blob)
@@ -175,8 +176,9 @@ link is hidden, so an environment never ends up with accounts nobody can verify.
 2. Create an API key with **Sending access** and add `RESEND_API_KEY` and
    `EMAIL_FROM` (e.g. `Payably <hello@yourdomain.com>`) to Vercel **Production** and **Preview**.
    Add them to `.env.local` if you want real emails locally.
-3. Redeploy. From then on, existing unverified email/password users get a fresh link the next time
-   they sign in.
+3. Redeploy. From then on, new users choose their password from the emailed link, which also confirms
+   the address. Existing unverified email/password users get that link the next time they sign in, and
+   set a new password once.
 
 E2E tests never call Resend. Playwright starts the server with `EMAIL_OUTBOX_DIR=.email-outbox`, which
 writes each email to a JSON file that the tests read.

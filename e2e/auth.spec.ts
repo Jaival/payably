@@ -1,4 +1,11 @@
-import { expect, linkFromEmail, signUp, test, testPassword } from './fixtures'
+import {
+  expect,
+  linkFromEmail,
+  setPassword,
+  signUp,
+  test,
+  testPassword,
+} from './fixtures'
 
 test('signed-out visitors are sent from the dashboard to sign-in', async ({
   page,
@@ -9,7 +16,7 @@ test('signed-out visitors are sent from the dashboard to sign-in', async ({
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
 })
 
-test('sign up, confirm the email, sign out, and sign back in', async ({
+test('sign up, set a password from the email, sign out, and sign back in', async ({
   page,
 }) => {
   const email = `e2e-${crypto.randomUUID()}@example.com`
@@ -17,15 +24,13 @@ test('sign up, confirm the email, sign out, and sign back in', async ({
   await page.goto('/sign-up')
   await page.getByLabel('Name').fill('Ada Lovelace')
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(testPassword)
+  await expect(page.getByLabel('Password')).toHaveCount(0)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(
     page.getByRole('heading', { name: 'Check your email' }),
   ).toBeVisible()
 
-  // The emailed link verifies the address and signs the user in.
-  await page.goto(await linkFromEmail(email, /confirm your email/i))
-  await expect(page).toHaveURL('/dashboard')
+  await setPassword(page, email, await linkFromEmail(email, /confirm your/i))
   await expect(
     page.getByRole('heading', { name: 'Welcome, Ada Lovelace' }),
   ).toBeVisible()
@@ -48,28 +53,20 @@ test('sign up, confirm the email, sign out, and sign back in', async ({
   await expect(page).toHaveURL('/dashboard')
 })
 
-test('signing in before confirming sends a new link', async ({ page }) => {
+test('asks for another link before confirming', async ({ page }) => {
   const email = `e2e-${crypto.randomUUID()}@example.com`
   await page.goto('/sign-up')
   await page.getByLabel('Name').fill('Grace Hopper')
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(testPassword)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(
     page.getByRole('heading', { name: 'Check your email' }),
   ).toBeVisible()
-
-  await page.goto('/sign-in')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(testPassword)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(
-    page.getByText('Confirm your email before signing in'),
-  ).toBeVisible()
+  await page.getByRole('button', { name: 'Resend email' }).click()
+  await expect(page.getByText('Sent another link')).toBeVisible()
 
   // The second email's link works.
-  await page.goto(await linkFromEmail(email, /confirm your email/i, 2))
-  await expect(page).toHaveURL('/dashboard')
+  await setPassword(page, email, await linkFromEmail(email, /confirm your/i, 2))
 })
 
 test('reset a forgotten password by email', async ({ page }) => {

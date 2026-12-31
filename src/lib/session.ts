@@ -1,5 +1,5 @@
 import { auth } from '@/lib/auth'
-import { ensurePersonalOrganization } from '@/lib/organization'
+import { ensurePersonalOrganization, getMemberRole } from '@/lib/organization'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
@@ -19,9 +19,11 @@ export async function requireSession() {
 }
 
 // The organization the signed-in user works in. Every session gets one when
-// it's created, but Better Auth clears it when the user asks its API about
-// an organization they don't belong to; then they work in their own.
+// it's created. It only counts while the user is a member; otherwise they
+// work in their own.
 export const requireOrganizationId = cache(async () => {
   const { user, session } = await requireSession()
-  return session.activeOrganizationId ?? ensurePersonalOrganization(user.id)
+  const active = session.activeOrganizationId
+  if (active && (await getMemberRole(user.id, active))) return active
+  return ensurePersonalOrganization(user.id)
 })

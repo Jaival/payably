@@ -16,19 +16,24 @@ import { connection } from 'next/server'
 export const metadata: Metadata = { title: 'Choose a new password' }
 
 // The emailed link goes through Better Auth, which redirects here with
-// ?token=… or, if the link has expired, ?error=INVALID_TOKEN.
+// ?token=… or, if the link has expired, ?error=INVALID_TOKEN. The link that
+// finishes a sign-up adds ?new.
 export default async function ResetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string | string[]; error?: string }>
+  searchParams: Promise<{
+    token?: string | string[]
+    new?: string
+    error?: string
+  }>
 }) {
   // Decided per request; see forgot-password.
   await connection()
   if (!emailEnabled) notFound()
 
-  const { token } = await searchParams
+  const { token, new: isNew } = await searchParams
   if (typeof token === 'string' && token) {
-    return <ResetPasswordForm token={token} />
+    return <ResetPasswordForm token={token} isNew={isNew !== undefined} />
   }
 
   return (
@@ -38,7 +43,7 @@ export default async function ResetPasswordPage({
           <h1>This link has expired</h1>
         </CardTitle>
         <CardDescription>
-          Reset links work once and expire after an hour. Request a new one.
+          Links work once and expire after an hour. Request a new one.
         </CardDescription>
       </CardHeader>
       <CardFooter>

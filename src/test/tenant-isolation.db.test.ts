@@ -469,6 +469,21 @@ const organizationProbes: Record<keyof typeof organizations, Probe> = {
       .where(eq(member.organizationId, organizationId))
     expect(members).toEqual([{ userId, role: 'owner' }])
   },
+  async getMemberRole() {
+    const userId = await createUser('Their member')
+    await db.insert(member).values({
+      organizationId: theirs.organizationId,
+      userId,
+      role: 'admin',
+      createdAt: new Date(),
+    })
+    expect(await organizations.getMemberRole(userId, mine.organizationId)).toBe(
+      undefined,
+    )
+    expect(
+      await organizations.getMemberRole(userId, theirs.organizationId),
+    ).toBe('admin')
+  },
   async getActiveOrganization() {
     expect(
       (await organizations.getActiveOrganization(theirs.organizationId))?.id,
