@@ -1,5 +1,5 @@
 import { db } from '@/db'
-import { emailCount } from '@/db/schema'
+import { dailyCount } from '@/db/schema'
 import { countEmail, type SentAs } from '@/lib/email/counts'
 import { emailLimits } from '@/lib/email/limits'
 import { randomUUID } from 'node:crypto'
@@ -11,7 +11,7 @@ const days = ['2101-01-01', '2101-01-02', '2101-01-03', '2101-01-04']
 const at = (day: string, time = '12:00:00') => new Date(`${day}T${time}Z`)
 
 afterAll(async () => {
-  await db.delete(emailCount).where(inArray(emailCount.day, days))
+  await db.delete(dailyCount).where(inArray(dailyCount.day, days))
   await db.$client.end()
 })
 
@@ -60,7 +60,7 @@ it('limits invoices per address and per business', async () => {
 
 it('keeps the last emails of the day for accounts', async () => {
   const [, , day, nextDay] = days
-  await db.insert(emailCount).values({
+  await db.insert(dailyCount).values({
     key: 'to-clients',
     day,
     count: emailLimits.toClients - 1,
@@ -78,11 +78,11 @@ it('keeps the last emails of the day for accounts', async () => {
 
 it('stores no address, and clears the counts of past days', async () => {
   const key = `test:${randomUUID()}`
-  await db.insert(emailCount).values({ key, day: '2020-01-01', count: 1 })
+  await db.insert(dailyCount).values({ key, day: '2020-01-01', count: 1 })
   const to = someone()
   await countEmail(to, account, at(days[3]))
-  const rows = await db.select().from(emailCount)
+  const rows = await db.select().from(dailyCount)
   expect(rows.some((row) => row.key === key)).toBe(false)
   expect(JSON.stringify(rows)).not.toContain(to)
-  await db.delete(emailCount).where(eq(emailCount.key, key))
+  await db.delete(dailyCount).where(eq(dailyCount.key, key))
 })

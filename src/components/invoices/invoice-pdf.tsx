@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     // Its own: the page's is passed down in points, for the page's font size.
     lineHeight: 1.2,
   },
-  number: { fontSize: 12, marginTop: 4, textAlign: 'right' },
+  number: { fontSize: 12, marginTop: 4, alignSelf: 'flex-end' },
   parties: { flexDirection: 'row', gap: 24, marginBottom: 32 },
   column: { flex: 1 },
   label: { color: colors.muted, marginBottom: 2 },
@@ -136,7 +136,6 @@ function brutalStyles() {
     number: {
       fontFamily: 'Geist Mono',
       marginTop: 8,
-      alignSelf: 'flex-end',
     },
     // Loud tilts the title on paper too; the dots stay on screens.
     loudTitle: { transform: 'rotate(-3deg)' },

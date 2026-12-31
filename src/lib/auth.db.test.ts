@@ -1,10 +1,10 @@
 import { db } from '@/db'
-import { member, session, user, verification } from '@/db/schema'
+import { account, member, session, user, verification } from '@/db/schema'
 import { auth } from '@/lib/auth'
 import { ensurePersonalOrganization } from '@/lib/organization'
 import { createUser } from '@/test/organizations'
 import { signIn, testPassword } from '@/test/sessions'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { expect, it } from 'vitest'
 
 function call(path: string, cookie: string, method = 'POST', body = {}) {
@@ -93,6 +93,46 @@ it('ends unused password links when the password changes', async () => {
   expect(await change(testPassword)).toBe(200)
   expect(await linksLeft()).toEqual([otherId])
   await db.delete(verification).where(eq(verification.value, otherId))
+})
+
+it('deletes an account with a password only when it is given', async () => {
+  const userId = await createUser()
+  const cookie = await signIn(userId)
+  const remove = async (body = {}) =>
+    (await call('/delete-user', cookie, 'POST', body)).status
+  const exists = async () => (await db.$count(user, eq(user.id, userId))) === 1
+
+  expect(await remove()).toBe(400)
+  expect(await remove({ password: '' })).toBe(400)
+  expect(await remove({ password: 'not-the-password' })).toBe(400)
+  expect(await exists()).toBe(true)
+
+  expect(await remove({ password: testPassword })).toBe(200)
+  expect(await exists()).toBe(false)
+})
+
+it('deletes an account that has no password', async () => {
+  const userId = await createUser()
+  const cookie = await signIn(userId)
+  await db
+    .update(account)
+    .set({ providerId: 'google', password: null })
+    .where(eq(account.userId, userId))
+  expect((await call('/delete-user', cookie)).status).toBe(200)
+  expect(await db.$count(user, eq(user.id, userId))).toBe(0)
+})
+
+it('makes one organization when a user first signs in twice at once', async () => {
+  const userId = await createUser()
+  // Open the connections first, or one call is done before the others start.
+  await Promise.all(
+    Array.from({ length: 5 }, () => db.execute(sql`select pg_sleep(0.1)`)),
+  )
+  const made = await Promise.all(
+    Array.from({ length: 5 }, () => ensurePersonalOrganization(userId)),
+  )
+  expect(new Set(made).size).toBe(1)
+  expect(await db.$count(member, eq(member.userId, userId))).toBe(1)
 })
 
 it('keeps every organization endpoint closed, even to an owner', async () => {

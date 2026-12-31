@@ -18,7 +18,11 @@ import { displayName } from '@/lib/validation'
 import { waitUntil } from '@vercel/functions'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { APIError, createAuthMiddleware } from 'better-auth/api'
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from 'better-auth/api'
 import { generateRandomString } from 'better-auth/crypto'
 import { nextCookies } from 'better-auth/next-js'
 import { oAuthProxy, organization } from 'better-auth/plugins'
@@ -175,6 +179,18 @@ export const auth = betterAuth({
           ctx.path === '/oauth-proxy-callback')
       ) {
         throw new APIError('NOT_FOUND')
+      }
+      // Better Auth checks a password only if one is sent.
+      if (ctx.path === '/delete-user' && !ctx.body?.password) {
+        const session = await getSessionFromCtx(ctx)
+        if (
+          session &&
+          (await ctx.context.internalAdapter.findCredentialAccount(
+            session.user.id,
+          ))
+        ) {
+          throw new APIError('BAD_REQUEST', { message: 'Enter your password.' })
+        }
       }
       const signUp = ctx.path === '/sign-up/email'
       // Better Auth takes any name. Checked before it looks the email up, so

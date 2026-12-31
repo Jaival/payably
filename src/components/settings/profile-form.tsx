@@ -52,7 +52,7 @@ export function ProfileForm({ name, email }: ProfileFormProps) {
 
   return (
     <Card>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-6">
         <CardHeader>
           <CardTitle>Profile</CardTitle>
           <CardDescription>How you appear in Payably.</CardDescription>

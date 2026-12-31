@@ -10,19 +10,28 @@ import { cache } from 'react'
 // Returns the user's first organization, creating one they own if they have
 // none yet (i.e. on their first sign-in).
 export async function ensurePersonalOrganization(userId: string) {
-  const [existing] = await db
-    .select({ organizationId: member.organizationId })
-    .from(member)
-    .where(eq(member.userId, userId))
-    .orderBy(asc(member.createdAt))
-    .limit(1)
-  if (existing) return existing.organizationId
+  const firstOrganization = async (from: Pick<typeof db, 'select'>) => {
+    const [first] = await from
+      .select({ organizationId: member.organizationId })
+      .from(member)
+      .where(eq(member.userId, userId))
+      .orderBy(asc(member.createdAt))
+      .limit(1)
+    return first?.organizationId
+  }
+  const existing = await firstOrganization(db)
+  if (existing) return existing
 
   return db.transaction(async (tx) => {
     const [owner] = await tx
       .select({ name: user.name })
       .from(user)
       .where(eq(user.id, userId))
+      // Two first sign-ins at once: the second waits here, then finds the
+      // organization the first one made.
+      .for('update')
+    const made = await firstOrganization(tx)
+    if (made) return made
     const name = owner?.name.trim() || 'My business'
     const now = new Date()
 

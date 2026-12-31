@@ -99,9 +99,10 @@ export default function PrivacyPage() {
           system by IP address. Old counts are cleared as new requests come in.
         </li>
         <li>
-          To stop abuse of our email, we count the emails sent each day to an
-          address and from a business. The address is stored only as a hash.
-          Counts of past days are cleared as new emails go out.
+          To stop abuse, we count the emails sent each day to an address and
+          from a business, and each day’s PDF downloads, data exports and logo
+          uploads. Email addresses are stored only as a hash. Counts of past
+          days are cleared as new ones come in.
         </li>
         <li>
           Our hosting and error monitoring services process technical data, such

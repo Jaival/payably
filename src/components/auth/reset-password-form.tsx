@@ -60,7 +60,7 @@ export function ResetPasswordForm({ token, isNew }: ResetPasswordFormProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="grid gap-4" onSubmit={onSubmit}>
+        <form method="post" className="grid gap-4" onSubmit={onSubmit}>
           <div className="grid gap-2">
             <Label htmlFor="password">New password</Label>
             <Input

@@ -3,10 +3,12 @@ import type { Page } from '@playwright/test'
 import { linkFromEmail } from './outbox'
 import {
   businessOf,
+  publicTokenOf,
   seedClient,
   seedDuplicateStripePayment,
   seedInvoice,
   seedPayment,
+  useUpLimit,
 } from './seed'
 
 async function addClient(page: Page, name: string) {
@@ -626,6 +628,7 @@ test('sending emails the client a link they can open signed out', async ({
 
   const pdf = await client.request.get(`${link}/pdf`)
   expect(pdf.headers()['content-type']).toBe('application/pdf')
+  expect(pdf.headers()['x-robots-tag']).toBe('noindex, nofollow')
   await context.close()
 })
 
@@ -702,4 +705,24 @@ test("clients see invoices in the business's public style", async ({
   expect(pdf.headers()['content-type']).toBe('application/pdf')
   expect((await pdf.body()).toString('latin1')).toContain('PlusJakartaSans')
   await context.close()
+})
+
+test('PDFs stop at the daily limit, and the invoice still opens', async ({
+  page,
+}) => {
+  const organizationId = await businessOf(await signUp(page))
+  const clientId = await seedClient(organizationId, 'Lovelace Ltd')
+  const invoiceId = await seedInvoice(organizationId, clientId, 5000)
+  const link = `/i/${await publicTokenOf(invoiceId)}`
+  const status = async (path: string) => (await page.request.get(path)).status()
+  expect(await status(`/invoices/${invoiceId}/pdf`)).toBe(200)
+  expect(await status(`${link}/pdf`)).toBe(200)
+
+  await useUpLimit(`public-pdf:${invoiceId}`)
+  expect(await status(`${link}/pdf`)).toBe(429)
+  expect(await status(link)).toBe(200)
+  // The business's own downloads are counted apart.
+  expect(await status(`/invoices/${invoiceId}/pdf`)).toBe(200)
+  await useUpLimit(`pdf:${organizationId}`)
+  expect(await status(`/invoices/${invoiceId}/pdf`)).toBe(429)
 })

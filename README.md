@@ -57,6 +57,8 @@ Open [http://localhost:3000](http://localhost:3000). Compose starts `db`, runs t
 
 The `web` image is multi-stage, runs as the non-root `node` user and holds no secrets. Size: 453 MB, against 3.74 GB for a single-stage build that ships the whole build tree.
 
+The port is open only to your own machine. To serve other people, put a reverse proxy in front that sets `x-forwarded-for` to the visitor's address and drops the value they send: the sign-in rate limits count by that header.
+
 Stop with `docker compose down`; add `-v` to delete the database volume.
 
 ## Scripts

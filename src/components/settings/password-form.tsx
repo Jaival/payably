@@ -53,7 +53,7 @@ export function PasswordForm() {
 
   return (
     <Card>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-6">
         <CardHeader>
           <CardTitle>Password</CardTitle>
           <CardDescription>

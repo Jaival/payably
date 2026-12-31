@@ -170,7 +170,12 @@ export function InvoiceForm({ id, invoice, clients }: InvoiceFormProps) {
 
   return (
     <Card>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
+      <form
+        method="post"
+        onSubmit={onSubmit}
+        className="flex flex-col gap-6"
+        noValidate
+      >
         <CardHeader>
           <CardTitle>{id ? 'Edit draft' : 'New invoice'}</CardTitle>
           <CardDescription>
