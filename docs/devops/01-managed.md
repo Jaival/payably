@@ -145,7 +145,8 @@ If an abandoned PR leaves a migration behind, reset `dev` from its parent
 Google only accepts exact redirect URIs, and every preview has a new URL. On Vercel, Better Auth's
 OAuth proxy plugin sends a preview's Google sign-in through the production callback. Production
 encrypts the Google profile with `OAUTH_PROXY_SECRET` and redirects back to the preview, which
-creates the user and session in its own (`dev`) database. Production writes nothing. Local
+creates the user and session in its own (`dev`) database. Production writes nothing. Each deployment
+trusts only its own addresses, so open a preview at its deployment or branch URL. Local
 development uses its own redirect URI and skips the proxy.
 
 ### Logo storage (Vercel Blob)

@@ -30,6 +30,7 @@ const productionURL = env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   : undefined
 const useOAuthProxy = !!(env.VERCEL && productionURL && env.OAUTH_PROXY_SECRET)
+const isProduction = env.VERCEL_ENV === 'production'
 
 export const googleEnabled = !!(
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
@@ -86,14 +87,14 @@ export const auth = betterAuth({
       log[level](message, { source: 'better-auth', ...(error && { error }) })
     },
   },
-  // Production plus every branch and deployment URL of this project. The
-  // `-jaival-projects` scope suffix keeps other Vercel accounts' apps out.
-  // Production must trust previews for the OAuth proxy round trip.
-  trustedOrigins: env.VERCEL
-    ? [productionURL, 'https://payably-*-jaival-projects.vercel.app'].filter(
-        (origin) => origin !== undefined,
-      )
-    : [],
+  // Each deployment trusts only its own addresses. Production needs no preview
+  // here: the OAuth proxy returns to the address in its encrypted state.
+  trustedOrigins: (isProduction
+    ? [env.VERCEL_PROJECT_PRODUCTION_URL]
+    : [env.VERCEL_URL, env.VERCEL_BRANCH_URL]
+  )
+    .filter((host) => host !== undefined)
+    .map((host) => `https://${host}`),
   emailAndPassword: {
     enabled: true,
     // Only once emails can be delivered; otherwise nobody could sign up.
@@ -163,6 +164,15 @@ export const auth = betterAuth({
     // the matched route, not the requested URL.
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path.startsWith('/organization/')) throw new APIError('NOT_FOUND')
+      // Where the OAuth proxy signs people in on a preview. Production only
+      // passes the Google profile on.
+      if (
+        isProduction &&
+        (ctx.path === '/callback/:id/oauth-proxy' ||
+          ctx.path === '/oauth-proxy-callback')
+      ) {
+        throw new APIError('NOT_FOUND')
+      }
       // The emailed link sets the password. Until then nobody knows it.
       if (emailEnabled && ctx.path === '/sign-up/email') {
         return {
