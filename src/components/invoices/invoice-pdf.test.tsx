@@ -45,6 +45,14 @@ describe('InvoicePdf', () => {
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
   })
 
+  it('embeds its fonts, so every viewer shows the same characters', async () => {
+    const pdf = await renderToBuffer(InvoicePdf({ invoice }))
+    const text = pdf.toString('latin1')
+    expect(text).toContain('Arimo-Regular')
+    expect(text).toContain('Arimo-Bold')
+    expect(text).not.toContain('Helvetica')
+  })
+
   it('embeds the logo', async () => {
     const data = await sharp({
       create: { width: 40, height: 20, channels: 3, background: '#0b6b6b' },

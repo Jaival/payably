@@ -35,9 +35,17 @@ type InvoicePdfProps = {
   logo?: Awaited<ReturnType<typeof loadLogo>>
 }
 
-// Embedded for the Brutal style; Clean uses the PDF's built-in Helvetica.
+// Always embedded. A PDF's built-in Helvetica has no ₹ or Polish letters, and
+// each viewer replaces it with a font of its own. Arimo has its widths.
 // next.config.ts ships the folder with the routes that render PDFs.
 const fonts = path.join(process.cwd(), 'src/components/invoices/fonts')
+Font.register({
+  family: 'Arimo',
+  fonts: [
+    { src: path.join(fonts, 'Arimo-Regular.ttf') },
+    { src: path.join(fonts, 'Arimo-Bold.ttf'), fontWeight: 'bold' },
+  ],
+})
 Font.register({
   family: 'Plus Jakarta Sans',
   src: path.join(fonts, 'PlusJakartaSans-Bold.ttf'),
@@ -63,7 +71,7 @@ const cleanAccent: Record<Palette, string> = {
 const styles = StyleSheet.create({
   page: {
     padding: 48,
-    fontFamily: 'Helvetica',
+    fontFamily: 'Arimo',
     fontSize: 10,
     lineHeight: 1.4,
     color: '#171717',
@@ -77,7 +85,7 @@ const styles = StyleSheet.create({
   logo: { maxWidth: 120, maxHeight: 48, objectFit: 'contain' },
   title: {
     fontSize: 24,
-    fontFamily: 'Helvetica-Bold',
+    fontWeight: 'bold',
     color: colors.accent,
     // Its own: the page's is passed down in points, for the page's font size.
     lineHeight: 1.2,
@@ -86,7 +94,7 @@ const styles = StyleSheet.create({
   parties: { flexDirection: 'row', gap: 24, marginBottom: 32 },
   column: { flex: 1 },
   label: { color: colors.muted, marginBottom: 2 },
-  bold: { fontFamily: 'Helvetica-Bold' },
+  bold: { fontWeight: 'bold' },
   dateRow: { flexDirection: 'row', justifyContent: 'space-between' },
   row: {
     flexDirection: 'row',
@@ -106,7 +114,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingTop: 6,
     fontSize: 12,
-    fontFamily: 'Helvetica-Bold',
+    fontWeight: 'bold',
   },
   notes: { flexDirection: 'row', gap: 24, marginTop: 32 },
 })
