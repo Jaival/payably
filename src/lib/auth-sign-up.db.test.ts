@@ -74,6 +74,34 @@ it('only accepts the password set from the emailed link', async () => {
   expect(await signInStatus(email, newPassword)).toBe(200)
 })
 
+it('sends another link to who signs up again, until they confirm', async () => {
+  const email = `${crypto.randomUUID()}@example.com`
+  const signUp = async () => {
+    const response = await post('/sign-up/email', {
+      name: 'Ada',
+      email,
+      password: 'typed-at-sign-up',
+    })
+    expect(response.status).toBe(200)
+    return Object.keys((await response.json()).user).sort()
+  }
+  const shown = await signUp()
+  await deleteAfterTests(email)
+  links.length = 0
+
+  expect(await signUp()).toEqual(shown)
+  const newPassword = 'set-from-the-link'
+  const token = await openLink()
+  expect((await post('/reset-password', { token, newPassword })).status).toBe(
+    200,
+  )
+  links.length = 0
+
+  expect(await signUp()).toEqual(shown)
+  expect(links).toEqual([])
+  expect(await signInStatus(email, newPassword)).toBe(200)
+})
+
 it('replaces the password of an account that was never confirmed', async () => {
   const userId = await createUser()
   const { internalAdapter, password } = await auth.$context

@@ -76,6 +76,24 @@ test('asks for another link before confirming', async ({ page }) => {
   await setPassword(page, email, await linkFromEmail(email, /confirm your/i, 2))
 })
 
+test('signing up again before confirming sends another link', async ({
+  page,
+}) => {
+  const email = `e2e-${crypto.randomUUID()}@example.com`
+  for (const count of [1, 2]) {
+    await page.goto('/sign-up')
+    await page.getByLabel('Name').fill('Grace Hopper')
+    await page.getByLabel('Email').fill(email)
+    await page.getByRole('button', { name: 'Create account' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Check your email' }),
+    ).toBeVisible()
+    await linkFromEmail(email, /confirm your/i, count)
+    await endEmailWait()
+  }
+  await setPassword(page, email, await linkFromEmail(email, /confirm your/i, 2))
+})
+
 test('reset a forgotten password by email', async ({ page }) => {
   const email = await signUp(page)
   await endEmailWait()

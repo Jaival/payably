@@ -105,6 +105,11 @@ export const auth = betterAuth({
     // Only once emails can be delivered; otherwise nobody could sign up.
     requireEmailVerification: emailEnabled,
     revokeSessionsOnPasswordReset: true,
+    // Signing up again before confirming sends a fresh link. The page says
+    // the same for every address, whether or not it has an account.
+    onExistingUserSignUp: async ({ user }) => {
+      if (!user.emailVerified) await sendSetPasswordLink(user.email)
+    },
     // Sent in the background so response time doesn't reveal whether the
     // account exists.
     sendResetPassword: async ({ user, url }) => {
